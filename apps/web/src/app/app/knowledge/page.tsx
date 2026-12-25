@@ -58,7 +58,7 @@ export default function KnowledgePage() {
       <PageHead title="Knowledge" sub="Collections scope both retrieval and permissions. Upload documents or add a URL; indexing runs as a tracked job."
         action={<Button onClick={() => setShowNew(true)}>New collection</Button>} />
       {error && <div className="mb-4"><ErrorBox message={error} /></div>}
-      {notice && <p role="status" className="mb-4 rounded-xl border border-emerald/30 bg-emerald/5 px-4 py-3 text-sm text-emerald">{notice}</p>}
+      {notice && <p role="status" className="mb-4 border border-verdigris/30 bg-verdigris/5 px-4 py-3 text-sm text-verdigris">{notice}</p>}
       {collections.error && <ErrorBox message={collections.error} onRetry={collections.reload} />}
       {collections.loading && !collections.data && <Skeleton rows={4} />}
       {collections.data?.length === 0 && (
@@ -69,7 +69,7 @@ export default function KnowledgePage() {
         <div className="grid gap-4 xl:grid-cols-[300px_1fr]">
           <div className="space-y-2">
             {(collections.data ?? []).map((c) => (
-              <Card key={c.id} spot className={`p-4 ${active?.id === c.id ? "border-cobalt/50 ring-1 ring-cobalt/25" : ""}`}>
+              <Card key={c.id} spot className={`p-4 ${active?.id === c.id ? "hard-sm border-ink bg-canvas" : ""}`}>
                 <button onClick={() => setActiveId(c.id)} className="w-full text-left">
                   <span className="font-semibold">{c.name}</span>
                   {c.description && <span className="mt-0.5 block truncate text-sm text-muted">{c.description}</span>}
@@ -80,9 +80,9 @@ export default function KnowledgePage() {
                   </span>
                 </button>
                 <div className="mt-3 flex gap-2 border-t border-line pt-3">
-                  <button onClick={() => setAclFor(c)} className="text-sm font-medium text-violet">Access (ACL)</button>
-                  <button onClick={() => setEditing(c)} className="text-sm font-medium text-cobalt">Edit</button>
-                  <button className="ml-auto text-sm font-medium text-rose" onClick={() => {
+                  <button onClick={() => setAclFor(c)} className="text-sm font-medium text-ink">Access (ACL)</button>
+                  <button onClick={() => setEditing(c)} className="text-sm font-medium text-signal">Edit</button>
+                  <button className="ml-auto text-sm font-medium text-crimson" onClick={() => {
                     if (confirm(`Delete collection “${c.name}” and its documents? This cannot be undone.`))
                       void guard(async () => { await del(`/collections/${c.id}`); await collections.reload(); return `Collection “${c.name}” deleted.`; });
                   }}>Delete</button>
@@ -95,7 +95,7 @@ export default function KnowledgePage() {
             <Card className="p-5">
               <h2 className="text-base">Add to {active?.name}</h2>
               <div onDragOver={(e) => { e.preventDefault(); setDragging(true); }} onDragLeave={() => setDragging(false)} onDrop={onDrop}
-                className={`mt-3 rounded-2xl border-2 border-dashed px-6 py-8 text-center transition ${dragging ? "border-cobalt bg-cobalt/5" : "border-line bg-canvas"}`}>
+                className={`mt-3 border-2 border-dashed px-6 py-8 text-center transition ${dragging ? "border-signal bg-signal/5" : "border-line bg-canvas"}`}>
                 <p className="font-medium">{uploading ? `Uploading ${uploading}…` : "Drag and drop documents here"}</p>
                 <p className="mt-1 text-sm text-muted">PDF, DOCX, TXT or Markdown — whatever your API accepts. Files are indexed as tracked jobs.</p>
                 <input ref={fileRef} type="file" multiple className="hidden" aria-label="Choose documents to upload"
@@ -128,14 +128,14 @@ export default function KnowledgePage() {
                       <td className="max-w-[280px] px-4 py-3">
                         <span className="block truncate font-medium">{str(d.title ?? d.filename ?? d.name, "Untitled document")}</span>
                         {d.source_url && <span className="block truncate text-xs text-muted">{d.source_url}</span>}
-                        {d.error && <span className="block text-xs text-rose">{d.error}</span>}
+                        {d.error && <span className="block text-xs text-crimson">{d.error}</span>}
                       </td>
                       <td className="px-4 py-3"><StatusPill status={d.status} /></td>
                       <td className="tnum px-4 py-3">{d.page_count ?? "—"}</td>
                       <td className="tnum px-4 py-3">{d.chunk_count ?? "—"}{d.size_bytes ? <span className="block text-xs text-muted">{bytes(d.size_bytes)}</span> : null}</td>
                       <td className="px-4 py-3 text-muted">{ist(d.created_at)}</td>
                       <td className="px-4 py-3 text-right">
-                        <button className="text-sm font-medium text-rose" onClick={() => {
+                        <button className="text-sm font-medium text-crimson" onClick={() => {
                           if (confirm(`Delete “${str(d.title ?? d.filename ?? d.name)}”? Its passages will no longer be cited.`))
                             void guard(async () => { await del(`/documents/${d.id}`); await docs.reload(); await collections.reload(); return "Document deleted."; });
                         }}>Delete</button>
@@ -149,7 +149,7 @@ export default function KnowledgePage() {
             <section>
               <div className="mb-3 flex items-center gap-2">
                 <h2 className="text-base font-semibold">Ingestion jobs</h2>
-                {hasActiveJob && <Pill tone="amber">Live — refreshing every 4 s</Pill>}
+                {hasActiveJob && <Pill tone="ochre">Live — refreshing every 4 s</Pill>}
               </div>
               {jobs.error && <ErrorBox message={jobs.error} onRetry={jobs.reload} />}
               {jobs.data?.length === 0 && <p className="text-sm text-muted">No jobs yet.</p>}
@@ -160,13 +160,13 @@ export default function KnowledgePage() {
                       <td className="max-w-[300px] px-4 py-3">
                         <span className="block truncate font-medium">{str(j.document_title ?? j.kind ?? j.type, "Ingestion")}</span>
                         <span className="mono block truncate text-xs text-muted">{j.id}</span>
-                        {j.error && <span className="block text-xs text-rose">{j.error}</span>}
+                        {j.error && <span className="block text-xs text-crimson">{j.error}</span>}
                       </td>
                       <td className="px-4 py-3"><StatusPill status={j.status} /></td>
                       <td className="px-4 py-3">
                         {typeof j.progress === "number"
-                          ? <span className="flex items-center gap-2"><span className="h-1.5 w-24 overflow-hidden rounded-full bg-line">
-                              <span className="block h-full rounded-full bg-cobalt" style={{ width: `${Math.min(100, j.progress <= 1 ? j.progress * 100 : j.progress)}%` }} /></span>
+                          ? <span className="flex items-center gap-2"><span className="h-1.5 w-24 overflow-hidden bg-line">
+                              <span className="block h-full bg-signal" style={{ width: `${Math.min(100, j.progress <= 1 ? j.progress * 100 : j.progress)}%` }} /></span>
                               <span className="tnum text-xs text-muted">{Math.round(j.progress <= 1 ? j.progress * 100 : j.progress)}%</span></span>
                           : "—"}
                       </td>
@@ -245,8 +245,8 @@ function AclEditor({ collection, onClose }: { collection: Collection; onClose: (
       <p className="text-sm text-muted">Only people listed here (or workspace members, if visibility allows) can retrieve passages from this collection. Changes apply to the next query.</p>
       {acl.error && <div className="mt-3"><ErrorBox message={acl.error} onRetry={acl.reload} /></div>}
       {error && <div className="mt-3"><ErrorBox message={error} /></div>}
-      {saved && <p role="status" className="mt-3 rounded-xl border border-emerald/30 bg-emerald/5 px-4 py-3 text-sm text-emerald">Access list saved.</p>}
-      {(acl.loading || members.loading) && <div className="cv-skeleton mt-4 h-24 rounded-xl" aria-busy="true" />}
+      {saved && <p role="status" className="mt-3 border border-verdigris/30 bg-verdigris/5 px-4 py-3 text-sm text-verdigris">Access list saved.</p>}
+      {(acl.loading || members.loading) && <div className="cv-skeleton mt-4 h-24" aria-busy="true" />}
       <ul className="mt-4 divide-y divide-line">
         {(members.data ?? []).map((m) => {
           const entry = current.find((r) => r.email === m.email || r.user_id === m.id);

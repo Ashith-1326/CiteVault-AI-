@@ -37,7 +37,7 @@ function AnswerText({ text, citations, onCite }: { text: string; citations: Cita
     const cite = citations.find((c) => c.n === n);
     parts.push(cite
       ? <button key={k++} onClick={() => onCite(cite)} aria-label={`Citation ${n}: ${cite.document_title}`}
-          className="mx-0.5 inline-flex h-5 min-w-5 items-center justify-center rounded-md bg-cobalt/10 px-1 align-text-top text-xs font-semibold text-cobalt hover:bg-cobalt hover:text-white">{n}</button>
+          className="mx-0.5 inline-flex h-5 min-w-5 items-center justify-center bg-signal/10 px-1 align-text-top text-xs font-semibold text-signal hover:bg-signal hover:text-surface">{n}</button>
       : <span key={k++} className="text-muted">[{n}]</span>);
     last = m.index + m[0].length;
   }
@@ -48,7 +48,7 @@ function AnswerText({ text, citations, onCite }: { text: string; citations: Cita
 function HighlightedQuote({ quote }: { quote: string }) {
   // The drawer passage is the exact retrieved chunk text; the quoted span is
   // highlighted verbatim inside it when the API returns a wider passage.
-  return <p className="whitespace-pre-wrap rounded-xl bg-canvas p-4 text-sm leading-relaxed"><mark>{quote}</mark></p>;
+  return <p className="whitespace-pre-wrap bg-canvas p-4 text-sm leading-relaxed"><mark>{quote}</mark></p>;
 }
 
 export default function ChatPage() {
@@ -108,12 +108,12 @@ export default function ChatPage() {
           <h2 className="text-sm font-semibold">Search within</h2>
           <p className="mt-1 text-xs text-muted">Leave all unchecked to search every collection you can access.</p>
           {collections.error && <div className="mt-3"><ErrorBox message={collections.error} onRetry={collections.reload} /></div>}
-          {collections.loading && <div className="cv-skeleton mt-3 h-20 rounded-xl" aria-busy="true" />}
+          {collections.loading && <div className="cv-skeleton mt-3 h-20" aria-busy="true" />}
           <ul className="mt-3 space-y-1">
             {(collections.data ?? []).map((c) => (
               <li key={c.id}>
-                <label className="flex cursor-pointer items-center gap-2.5 rounded-lg px-2 py-2 text-sm hover:bg-canvas">
-                  <input type="checkbox" className="h-4 w-4 accent-[#2563EB]" checked={selected.includes(c.id)}
+                <label className="flex cursor-pointer items-center gap-2.5 px-2 py-2 text-sm hover:bg-canvas">
+                  <input type="checkbox" className="h-4 w-4 accent-[#FF4D29]" checked={selected.includes(c.id)}
                     onChange={(e) => setSelected((s) => (e.target.checked ? [...s, c.id] : s.filter((x) => x !== c.id)))} />
                   <span className="min-w-0 flex-1 truncate">{c.name}</span>
                   {typeof c.document_count === "number" && <span className="tnum text-xs text-muted">{c.document_count} docs</span>}
@@ -140,7 +140,7 @@ export default function ChatPage() {
             {turns.map((t) => (
               <div key={t.id} className="space-y-3">
                 <div className="flex justify-end">
-                  <p className="max-w-[85%] rounded-2xl rounded-br-md bg-cobalt px-4 py-2.5 text-sm text-white">{t.question}</p>
+                  <p className="max-w-[85%] bg-signal px-4 py-2.5 text-sm text-surface">{t.question}</p>
                 </div>
                 <Card className="p-5">
                   {t.stage && t.stage !== "done" && (
@@ -150,9 +150,9 @@ export default function ChatPage() {
                         const state = i < activeIdx ? "done" : i === activeIdx ? "active" : "todo";
                         return (
                           <motion.span key={s} layout
-                            className={`inline-flex items-center gap-1.5 rounded-full border px-2.5 py-1 text-xs font-medium capitalize ${
-                              state === "active" ? "border-cobalt/40 bg-cobalt/10 text-cobalt"
-                              : state === "done" ? "border-emerald/30 bg-emerald/10 text-emerald"
+                            className={`inline-flex items-center gap-1.5 border px-2.5 py-1 text-xs font-medium capitalize ${
+                              state === "active" ? "border-signal/40 bg-signal/10 text-signal"
+                              : state === "done" ? "border-verdigris/30 bg-verdigris/10 text-verdigris"
                               : "border-line bg-canvas text-muted"}`}>
                             {state === "done" ? "✓" : state === "active"
                               ? <motion.span aria-hidden animate={mode === "reduced" ? undefined : { rotate: 360 }} transition={{ repeat: Infinity, duration: 0.9, ease: "linear" }} className="inline-block">◌</motion.span>
@@ -167,16 +167,16 @@ export default function ChatPage() {
                   {t.error && <ErrorBox message={t.error} />}
                   {!t.result && !t.error && (
                     t.streamed
-                      ? <p className="whitespace-pre-wrap text-[15px] leading-relaxed">{t.streamed}<span className="ml-0.5 animate-pulse text-cobalt">▍</span></p>
+                      ? <p className="whitespace-pre-wrap text-[15px] leading-relaxed">{t.streamed}<span className="ml-0.5 animate-pulse text-signal">▍</span></p>
                       : <div className="space-y-2" aria-busy="true"><div className="cv-skeleton h-4 w-3/4 rounded" /><div className="cv-skeleton h-4 w-1/2 rounded" /></div>
                   )}
                   {t.result && (t.result.abstained ? (
-                    <div className="rounded-xl border border-rose/30 bg-rose/5 p-4" role="status">
-                      <div className="flex items-center gap-2"><Pill tone="rose">Abstained — insufficient evidence</Pill></div>
+                    <div className="border border-crimson/30 bg-crimson/5 p-4" role="status">
+                      <div className="flex items-center gap-2"><Pill tone="crimson">Abstained — insufficient evidence</Pill></div>
                       {t.result.answer && <p className="mt-3 text-[15px] leading-relaxed">{t.result.answer}</p>}
                       {t.result.missing && (
                         <div className="mt-3">
-                          <p className="text-sm font-semibold text-rose">Missing evidence</p>
+                          <p className="text-sm font-semibold text-crimson">Missing evidence</p>
                           {Array.isArray(t.result.missing)
                             ? <ul className="mt-1 list-disc space-y-1 pl-5 text-sm">{t.result.missing.map((m, i) => <li key={i}>{m}</li>)}</ul>
                             : <p className="mt-1 text-sm">{t.result.missing}</p>}
@@ -191,8 +191,8 @@ export default function ChatPage() {
                         <ul className="mt-4 space-y-1.5 border-t border-line pt-3">
                           {t.result.citations.map((c) => (
                             <li key={`${c.n}-${c.chunk_id}`}>
-                              <button onClick={() => setDrawer(c)} className="flex w-full items-baseline gap-2 rounded-lg px-2 py-1.5 text-left text-sm hover:bg-canvas">
-                                <span className="inline-flex h-5 min-w-5 items-center justify-center rounded-md bg-cobalt/10 px-1 text-xs font-semibold text-cobalt">{c.n}</span>
+                              <button onClick={() => setDrawer(c)} className="flex w-full items-baseline gap-2 px-2 py-1.5 text-left text-sm hover:bg-canvas">
+                                <span className="inline-flex h-5 min-w-5 items-center justify-center bg-signal/10 px-1 text-xs font-semibold text-signal">{c.n}</span>
                                 <span className="min-w-0 flex-1 truncate font-medium">{c.document_title}</span>
                                 <span className="shrink-0 text-xs text-muted">
                                   {c.page != null ? `p. ${c.page}` : ""}{c.page != null && c.section ? " · " : ""}{c.section ?? ""}
@@ -206,10 +206,10 @@ export default function ChatPage() {
                   ))}
                   {t.result && (
                     <div className="mt-4 flex flex-wrap gap-2 border-t border-line pt-3 text-xs text-muted">
-                      {t.result.confidence != null && <Pill tone={t.result.confidence >= 0.7 ? "emerald" : t.result.confidence >= 0.45 ? "amber" : "rose"}>Confidence {pct(t.result.confidence)}</Pill>}
+                      {t.result.confidence != null && <Pill tone={t.result.confidence >= 0.7 ? "verdigris" : t.result.confidence >= 0.45 ? "ochre" : "crimson"}>Confidence {pct(t.result.confidence)}</Pill>}
                       {t.result.latency_ms != null && <Pill>{ms(t.result.latency_ms)}</Pill>}
-                      {t.result.cost_inr != null && <Pill tone="violet">{inrCost(t.result.cost_inr)}</Pill>}
-                      {t.result.cached && <Pill tone="amber">Cached answer</Pill>}
+                      {t.result.cost_inr != null && <Pill tone="ink">{inrCost(t.result.cost_inr)}</Pill>}
+                      {t.result.cached && <Pill tone="ochre">Cached answer</Pill>}
                       {t.result.trace_id && <span className="mono self-center">trace {t.result.trace_id}</span>}
                     </div>
                   )}
@@ -219,7 +219,7 @@ export default function ChatPage() {
             <div ref={bottomRef} />
           </div>
 
-          <form onSubmit={ask} className="frost sticky bottom-4 mt-4 rounded-2xl border border-line p-3 shadow-sm">
+          <form onSubmit={ask} className="rail sticky bottom-4 mt-4 border border-line p-3 hard-sm">
             <div className="flex items-end gap-2">
               <Textarea rows={2} value={question} onChange={(e) => setQuestion(e.target.value)}
                 placeholder="Ask a question your documents can answer…"
@@ -242,17 +242,17 @@ export default function ChatPage() {
               onClick={(e) => e.stopPropagation()}
               initial={{ x: mode === "reduced" ? 0 : 420 }} animate={{ x: 0 }} exit={{ x: mode === "reduced" ? 0 : 420 }}
               transition={{ type: "spring", stiffness: 320, damping: 34 }}
-              className="absolute right-0 top-0 flex h-full w-full max-w-md flex-col overflow-y-auto bg-card p-6 shadow-2xl">
+              className="absolute right-0 top-0 flex h-full w-full max-w-md flex-col overflow-y-auto bg-surface p-6 hard-sm">
               <div className="flex items-start justify-between gap-3">
                 <div>
-                  <Pill tone="cobalt">Citation [{drawer.n}]</Pill>
+                  <Pill tone="signal">Citation [{drawer.n}]</Pill>
                   <h2 className="mt-2 text-lg leading-snug">{drawer.document_title}</h2>
                   <p className="mt-1 text-sm text-muted">
                     {drawer.page != null ? `Page ${drawer.page}` : "Page not recorded"}
                     {drawer.section ? ` · ${drawer.section}` : ""}
                   </p>
                 </div>
-                <button onClick={() => setDrawer(null)} aria-label="Close citation" className="rounded-lg px-2 py-1 text-muted hover:text-ink">✕</button>
+                <button onClick={() => setDrawer(null)} aria-label="Close citation" className="px-2 py-1 text-muted hover:text-ink">✕</button>
               </div>
               <h3 className="mt-6 text-xs font-semibold uppercase tracking-wide text-muted">Exact quoted passage</h3>
               <div className="mt-2"><HighlightedQuote quote={drawer.quote} /></div>

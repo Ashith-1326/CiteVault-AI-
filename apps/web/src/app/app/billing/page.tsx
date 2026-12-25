@@ -44,7 +44,7 @@ export default function BillingPage() {
         currency: str(order.currency, "INR"),
         name: "CiteVault AI", description: `${plan.name} plan (incl. GST as invoiced)`,
         prefill: { email: str(order.email, "") || undefined, name: str(order.name, "") || undefined },
-        theme: { color: "#2563EB" },
+        theme: { color: "#FF4D29" },
         handler: async (resp: Rec) => {
           try {
             await post("/billing/razorpay/verify", {
@@ -72,12 +72,12 @@ export default function BillingPage() {
     <div>
       <PageHead title="Billing" sub="Prices in ₹, exclusive of 18% GST. Pay by UPI, card or netbanking via Razorpay; invoices show CGST/SGST or IGST as applicable." />
       {error && <div className="mb-4"><ErrorBox message={error} /></div>}
-      {notice && <p role="status" className="mb-4 rounded-xl border border-emerald/30 bg-emerald/5 px-4 py-3 text-sm text-emerald">{notice}</p>}
+      {notice && <p role="status" className="mb-4 border border-verdigris/30 bg-verdigris/5 px-4 py-3 text-sm text-verdigris">{notice}</p>}
 
       <Card className="mb-6 p-5">
         <h2 className="text-base">Current plan</h2>
         {overview.error && <div className="mt-3"><ErrorBox message={overview.error} onRetry={overview.reload} /></div>}
-        {overview.loading && !overview.data && <div className="cv-skeleton mt-3 h-16 rounded-xl" aria-busy="true" />}
+        {overview.loading && !overview.data && <div className="cv-skeleton mt-3 h-16" aria-busy="true" />}
         {overview.data && (
           <div className="mt-3 flex flex-wrap items-center gap-x-8 gap-y-3 text-sm">
             <span><span className="block text-xs text-muted">Plan</span>
@@ -102,15 +102,15 @@ export default function BillingPage() {
           const gst = price != null ? Math.round(price * 0.18) : null;
           const isCurrent = currentPlanId !== "" && currentPlanId === p.id;
           return (
-            <Card key={p.id} spot className={`p-6 ${isCurrent ? "border-emerald/50 ring-1 ring-emerald/25" : ""}`}>
-              {isCurrent && <Pill tone="emerald">Current plan</Pill>}
+            <Card key={p.id} spot className={`p-6 ${isCurrent ? "hard-sm border-ink bg-canvas" : ""}`}>
+              {isCurrent && <Pill tone="verdigris">Current plan</Pill>}
               <h3 className="mt-1 text-lg">{p.name}</h3>
               <p className="tnum mt-2 text-3xl font-semibold tracking-tight">{inr(price)}
                 <span className="ml-2 text-sm font-normal text-muted">/ month excl. GST</span></p>
               {price != null && <p className="tnum mt-1 text-xs text-muted">{inr(price)} + {inr(gst)} GST (18%) = {inr(price + (gst ?? 0))} payable</p>}
               {Array.isArray(p.features) && (
                 <ul className="mt-4 space-y-2 text-sm text-muted">
-                  {p.features.map((f) => <li key={String(f)} className="flex gap-2"><span className="text-emerald">✓</span>{String(f)}</li>)}
+                  {p.features.map((f) => <li key={String(f)} className="flex gap-2"><span className="text-verdigris">✓</span>{String(f)}</li>)}
                 </ul>
               )}
               {p.limits && typeof p.limits === "object" && (

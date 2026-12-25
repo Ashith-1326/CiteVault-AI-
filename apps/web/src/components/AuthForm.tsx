@@ -45,14 +45,14 @@ export default function AuthForm({ mode }: { mode: "login" | "register" }) {
   }
 
   return (
-    <div className="mesh flex min-h-screen items-center justify-center px-4 py-12">
+    <div className="paper flex min-h-screen items-center justify-center px-4 py-12">
       <div className="w-full max-w-md">
         <Link href="/" className="mb-6 flex items-center justify-center gap-2">
-          <span className="flex h-9 w-9 items-center justify-center rounded-xl bg-cobalt font-semibold text-white">C</span>
-          <span className="font-semibold">CiteVault AI</span><Pill tone="amber">Sandbox</Pill>
+          <span className="flex h-9 w-9 items-center justify-center bg-ink font-semibold text-surface">C</span>
+          <span className="display uppercase">CiteVault AI</span><Pill tone="ochre">Sandbox</Pill>
         </Link>
-        <Card className="p-6 sm:p-8">
-          <h1 className="text-xl tracking-tight">{challenge ? "Two-factor check" : mode === "login" ? "Sign in to your vault" : "Create your vault"}</h1>
+        <Card className="hard p-6 sm:p-8">
+          <h1 className="display text-2xl uppercase">{challenge ? "Two-factor check" : mode === "login" ? "Sign in to your vault" : "Create your vault"}</h1>
           <p className="mt-1 text-sm text-muted">
             {challenge ? "Enter the 6-digit code from your authenticator app."
               : mode === "login" ? "Demo: demo@citevault.dev / citevault-demo (sandbox data)."
@@ -85,8 +85,8 @@ export default function AuthForm({ mode }: { mode: "login" | "register" }) {
           </form>
           <p className="mt-5 text-center text-sm text-muted">
             {mode === "login"
-              ? <>New to CiteVault? <Link href="/register" className="font-medium text-cobalt">Create an account</Link></>
-              : <>Already have a vault? <Link href="/login" className="font-medium text-cobalt">Sign in</Link></>}
+              ? <>New to CiteVault? <Link href="/register" className="font-medium text-signal">Create an account</Link></>
+              : <>Already have a vault? <Link href="/login" className="font-medium text-signal">Sign in</Link></>}
           </p>
         </Card>
         <p className="mt-4 text-center text-xs text-muted">Session cookies are HttpOnly and first-party. No token is stored in your browser.</p>

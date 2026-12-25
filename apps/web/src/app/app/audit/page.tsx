@@ -43,8 +43,8 @@ export default function AuditPage() {
         </div>} />
       {error && <div className="mb-4"><ErrorBox message={error} /></div>}
       {verify && (
-        <p role="status" className={`mb-4 rounded-xl border px-4 py-3 text-sm ${verify.ok
-          ? "border-emerald/30 bg-emerald/5 text-emerald" : "border-rose/30 bg-rose/5 text-rose"}`}>
+        <p role="status" className={`mb-4 border px-4 py-3 text-sm ${verify.ok
+          ? "border-verdigris/30 bg-verdigris/5 text-verdigris" : "border-crimson/30 bg-crimson/5 text-crimson"}`}>
           {verify.ok ? "✓ " : "✕ "}{verify.message}
         </p>
       )}
@@ -68,7 +68,7 @@ export default function AuditPage() {
             ))}
           </Table>)}
       <Card className="mt-6 p-5 text-sm text-muted">
-        <p className="flex items-center gap-2"><Pill tone="violet">How verification works</Pill></p>
+        <p className="flex items-center gap-2"><Pill tone="ink">How verification works</Pill></p>
         <p className="mt-2 leading-relaxed">
           Each entry stores a hash of its contents plus the previous entry&apos;s hash. “Verify hash chain” asks the API to
           recompute the chain; any edited or deleted entry breaks every hash after it. The export bundle contains the

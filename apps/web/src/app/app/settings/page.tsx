@@ -17,12 +17,12 @@ export default function SettingsPage() {
     <div>
       <PageHead title="Settings" sub="Workspace members, programmatic access and two-factor security." />
       {error && <div className="mb-4"><ErrorBox message={error} /></div>}
-      {notice && <p role="status" className="mb-4 rounded-xl border border-emerald/30 bg-emerald/5 px-4 py-3 text-sm text-emerald">{notice}</p>}
-      <div className="mb-6 flex w-fit rounded-xl border border-line bg-card p-1" role="tablist" aria-label="Settings sections">
+      {notice && <p role="status" className="mb-4 border border-verdigris/30 bg-verdigris/5 px-4 py-3 text-sm text-verdigris">{notice}</p>}
+      <div className="mb-6 flex w-fit border border-line bg-surface p-1" role="tablist" aria-label="Settings sections">
         {TABS.map((t) => (
           <button key={t} role="tab" aria-selected={tab === t} onClick={() => setTab(t)}
-            className={`relative rounded-lg px-4 py-2 text-sm ${tab === t ? "font-medium text-cobalt" : "text-muted"}`}>
-            {tab === t && <motion.span layoutId="settings-tab" className="absolute inset-0 rounded-lg bg-cobalt/10"
+            className={`relative px-4 py-2 text-sm ${tab === t ? "font-medium text-signal" : "text-muted"}`}>
+            {tab === t && <motion.span layoutId="settings-tab" className="absolute inset-0 bg-signal/10"
               transition={{ type: "spring", stiffness: 420, damping: 34 }} />}
             <span className="relative">{t}</span>
           </button>
@@ -82,7 +82,7 @@ function Members({ onNotice, onError }: { onNotice: (m: string) => void; onError
               </td>
               <td className="px-4 py-3"><StatusPill status={m.status ?? "active"} /></td>
               <td className="px-4 py-3 text-right">
-                <button className="text-sm font-medium text-rose" onClick={() => {
+                <button className="text-sm font-medium text-crimson" onClick={() => {
                   if (confirm(`Remove ${m.email} from this workspace? Their collection access ends immediately.`))
                     void (async () => {
                       try { await del(`/members/${m.id}`); onNotice(`${m.email} removed.`); await members.reload(); }
@@ -122,10 +122,10 @@ function ApiKeys({ onNotice, onError }: { onNotice: (m: string) => void; onError
           <Button type="submit" disabled={busy}>{busy ? "Creating…" : "Create key"}</Button>
         </form>
         {fresh && (
-          <div className="mt-4 rounded-xl border border-amber/40 bg-amber/5 p-4">
-            <p className="text-sm font-semibold text-amber">Copy this key now — it will not be shown again.</p>
+          <div className="mt-4 border border-ochre/40 bg-ochre/5 p-4">
+            <p className="text-sm font-semibold text-ochre">Copy this key now — it will not be shown again.</p>
             <div className="mt-2 flex flex-wrap items-center gap-2">
-              <code className="mono break-all rounded-lg bg-card px-3 py-2 text-sm">{fresh}</code>
+              <code className="mono break-all bg-surface px-3 py-2 text-sm">{fresh}</code>
               <Button variant="ghost" onClick={async () => {
                 try { await navigator.clipboard.writeText(fresh); onNotice("API key copied to clipboard."); }
                 catch { onError("Clipboard unavailable — copy the key manually."); }
@@ -147,7 +147,7 @@ function ApiKeys({ onNotice, onError }: { onNotice: (m: string) => void; onError
               <td className="px-4 py-3 text-muted">{ist(k.created_at)}</td>
               <td className="px-4 py-3 text-muted">{k.last_used_at ? ist(k.last_used_at) : "Never"}</td>
               <td className="px-4 py-3 text-right">
-                <button className="text-sm font-medium text-rose" onClick={() => {
+                <button className="text-sm font-medium text-crimson" onClick={() => {
                   if (confirm(`Revoke key “${k.name}”? Anything using it stops working immediately.`))
                     void (async () => {
                       try { await del(`/api-keys/${k.id}`); onNotice(`Key “${k.name}” revoked.`); await keys.reload(); }
@@ -175,7 +175,7 @@ function Mfa({ onNotice, onError }: { onNotice: (m: string) => void; onError: (m
     <Card className="max-w-xl p-6">
       <div className="flex items-center gap-3">
         <h2 className="text-base">Two-factor authentication (TOTP)</h2>
-        {me.data && (enabled ? <Pill tone="emerald">Enabled</Pill> : <Pill tone="amber">Not enabled</Pill>)}
+        {me.data && (enabled ? <Pill tone="verdigris">Enabled</Pill> : <Pill tone="ochre">Not enabled</Pill>)}
       </div>
       <p className="mt-2 text-sm text-muted">
         Use any authenticator app (Google Authenticator, Authy, 1Password). Once enabled, sign-in asks for a 6-digit code after your password.
@@ -190,11 +190,11 @@ function Mfa({ onNotice, onError }: { onNotice: (m: string) => void; onError: (m
       )}
       {setup && (
         <div className="mt-4 space-y-4">
-          <div className="rounded-xl bg-canvas p-4 text-sm">
+          <div className="bg-canvas p-4 text-sm">
             <p className="font-medium">Add this secret to your authenticator app:</p>
-            {secret && <p className="mono mt-2 break-all rounded-lg bg-card px-3 py-2">{secret}</p>}
+            {secret && <p className="mono mt-2 break-all bg-surface px-3 py-2">{secret}</p>}
             {otpauth && <p className="mono mt-2 break-all text-xs text-muted">{otpauth}</p>}
-            {!secret && !otpauth && <p className="mt-2 text-rose">The API did not return a TOTP secret. Check the MFA setup endpoint and retry.</p>}
+            {!secret && !otpauth && <p className="mt-2 text-crimson">The API did not return a TOTP secret. Check the MFA setup endpoint and retry.</p>}
           </div>
           <form className="flex flex-wrap items-end gap-2" onSubmit={async (e: FormEvent) => {
             e.preventDefault(); setBusy(true);

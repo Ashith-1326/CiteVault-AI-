@@ -45,7 +45,7 @@ export default function EvalsPage() {
       <PageHead title="Evaluations" sub="Golden question sets measure whether answers stay faithful and cited. Compare runs before changing prompts or retrieval."
         action={<Button onClick={() => setShowNew(true)}>New dataset</Button>} />
       {error && <div className="mb-4"><ErrorBox message={error} /></div>}
-      {notice && <p role="status" className="mb-4 rounded-xl border border-emerald/30 bg-emerald/5 px-4 py-3 text-sm text-emerald">{notice}</p>}
+      {notice && <p role="status" className="mb-4 border border-verdigris/30 bg-verdigris/5 px-4 py-3 text-sm text-verdigris">{notice}</p>}
       {datasets.error && <ErrorBox message={datasets.error} onRetry={datasets.reload} />}
       {datasets.loading && !datasets.data && <Skeleton rows={4} />}
       {datasets.data?.length === 0 && (
@@ -57,14 +57,14 @@ export default function EvalsPage() {
         <div className="grid gap-4 xl:grid-cols-[300px_1fr]">
           <div className="space-y-2">
             {(datasets.data ?? []).map((d) => (
-              <Card key={d.id} spot className={`p-4 ${active?.id === d.id ? "border-cobalt/50 ring-1 ring-cobalt/25" : ""}`}>
+              <Card key={d.id} spot className={`p-4 ${active?.id === d.id ? "hard-sm border-ink bg-canvas" : ""}`}>
                 <button onClick={() => setActiveId(d.id)} className="w-full text-left">
                   <span className="font-semibold">{d.name}</span>
                   {d.description && <span className="mt-0.5 block truncate text-sm text-muted">{d.description}</span>}
                   <span className="tnum mt-2 block text-xs text-muted">
                     {typeof d.item_count === "number" ? `${d.item_count} questions` : "Questions"} · {ist(d.created_at)}</span>
                 </button>
-                <button className="mt-3 text-sm font-medium text-rose" onClick={() => {
+                <button className="mt-3 text-sm font-medium text-crimson" onClick={() => {
                   if (confirm(`Delete dataset “${d.name}”? Past runs are kept by the API.`))
                     void (async () => { try { await del(`/evals/datasets/${d.id}`); await datasets.reload(); } catch (e) { setError(errMsg(e)); } })();
                 }}>Delete</button>
@@ -87,7 +87,7 @@ export default function EvalsPage() {
                       <td className="max-w-[320px] px-4 py-3 font-medium">{it.question}</td>
                       <td className="max-w-[320px] px-4 py-3 text-muted"><span className="line-clamp-2">{str(it.expected_answer, "—")}</span></td>
                       <td className="px-4 py-3 text-right">
-                        <button className="text-sm font-medium text-rose" onClick={() => void (async () => {
+                        <button className="text-sm font-medium text-crimson" onClick={() => void (async () => {
                           try { await del(`/evals/datasets/${active!.id}/items/${it.id}`); await items.reload(); }
                           catch (e) { setError(errMsg(e)); }
                         })()}>Remove</button>
@@ -111,7 +111,7 @@ export default function EvalsPage() {
                     const m = new Map(metricEntries(r));
                     return (
                       <tr key={r.id} className="hover:bg-canvas">
-                        <td className="px-4 py-3"><input type="checkbox" aria-label={`Compare run ${r.id}`} className="h-4 w-4 accent-[#2563EB]"
+                        <td className="px-4 py-3"><input type="checkbox" aria-label={`Compare run ${r.id}`} className="h-4 w-4 accent-[#FF4D29]"
                           checked={compare.includes(r.id)}
                           onChange={(e) => setCompare((c) => (e.target.checked ? [...c, r.id] : c.filter((x) => x !== r.id)))} /></td>
                         <td className="mono max-w-[140px] truncate px-4 py-3 text-xs">{r.id}</td>
@@ -135,12 +135,12 @@ export default function EvalsPage() {
                           {compared.map((r, i) => {
                             const v = new Map(metricEntries(r)).get(k);
                             const width = v == null ? 0 : Math.min(100, v <= 1 ? v * 100 : v);
-                            const colors = ["bg-cobalt", "bg-violet", "bg-emerald", "bg-amber", "bg-rose"];
+                            const colors = ["bg-signal", "bg-ink", "bg-verdigris", "bg-ochre", "bg-crimson"];
                             return (
                               <div key={r.id} className="flex items-center gap-3 text-xs">
                                 <span className="mono w-28 shrink-0 truncate text-muted">{r.id.slice(0, 12)}</span>
-                                <span className="h-2.5 flex-1 overflow-hidden rounded-full bg-line">
-                                  <motion.span className={`block h-full rounded-full ${colors[i % colors.length]}`}
+                                <span className="h-2.5 flex-1 overflow-hidden bg-line">
+                                  <motion.span className={`block h-full ${colors[i % colors.length]}`}
                                     initial={{ width: 0 }} animate={{ width: `${width}%` }} transition={{ duration: 0.5 }} />
                                 </span>
                                 <span className="tnum w-14 shrink-0 text-right font-medium">{pct(v ?? null)}</span>
@@ -201,7 +201,7 @@ function NewDataset({ onClose, onSaved }: { onClose: () => void; onSaved: () => 
         {error && <ErrorBox message={error} />}
         <Field label="Name"><Input required value={name} onChange={(e) => setName(e.target.value)} placeholder="Policy questions — regression set" /></Field>
         <Field label="Description"><Textarea rows={2} value={description} onChange={(e) => setDescription(e.target.value)} placeholder="What this set guards against" /></Field>
-        <p className="flex gap-2 text-xs text-muted"><Pill tone="violet">Tip</Pill>Include questions your vault cannot answer — a good run abstains on those instead of inventing.</p>
+        <p className="flex gap-2 text-xs text-muted"><Pill tone="ink">Tip</Pill>Include questions your vault cannot answer — a good run abstains on those instead of inventing.</p>
         <div className="flex justify-end gap-2"><Button type="button" variant="ghost" onClick={onClose}>Cancel</Button>
           <Button type="submit" disabled={busy}>{busy ? "Creating…" : "Create dataset"}</Button></div>
       </form>

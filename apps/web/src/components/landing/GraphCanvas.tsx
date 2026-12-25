@@ -2,8 +2,9 @@
 import { useEffect, useRef } from "react";
 import { useMotionMode } from "../motion";
 
-/** Canvas2D knowledge-graph citation mesh: document nodes linked to answer
- *  nodes; mouse attracts nearby nodes and brightens their citation edges. */
+/** Canvas2D circuit-trace citation board: document vias on a grid, orthogonal
+ *  traces to answer pads, vermilion citation beams travelling the traces.
+ *  Pointer proximity energises nearby traces. No floating blobs. */
 export default function GraphCanvas() {
   const ref = useRef<HTMLCanvasElement>(null);
   const { mode } = useMotionMode();
@@ -12,51 +13,63 @@ export default function GraphCanvas() {
     const ctx = canvas.getContext("2d"); if (!ctx) return;
     let raf = 0, w = 0, h = 0, t = 0;
     const mouse = { x: -9999, y: -9999 };
-    const COLORS = ["#2563EB", "#7C3AED", "#059669", "#D97706"];
-    interface Node { bx: number; by: number; x: number; y: number; r: number; c: string; phase: number; label?: string }
+    const INK = "#141413", SIGNAL = "#FF4D29", VERDIGRIS = "#0F766E", OCHRE = "#B45309";
+    const PAD_COLORS = [SIGNAL, VERDIGRIS, OCHRE, INK];
     const labels = ["policy.pdf", "runbook §4", "invoice 118", "spec p.12", "SOP-7", "contract cl.9"];
-    let nodes: Node[] = [];
+    interface Pad { x: number; y: number; c: string; label?: string; n: number }
+    let pads: Pad[] = [];
+    const snap = (v: number) => Math.round(v / 28) * 28;
     const resize = () => {
       const rect = canvas.getBoundingClientRect();
       const dpr = Math.min(window.devicePixelRatio || 1, 2);
       w = rect.width; h = rect.height;
       canvas.width = w * dpr; canvas.height = h * dpr;
       ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
-      const count = Math.max(22, Math.min(46, Math.floor(w / 26)));
-      nodes = Array.from({ length: count }, (_, i) => {
-        const bx = (0.06 + 0.88 * ((i * 0.618) % 1)) * w;
-        const by = (0.1 + 0.8 * ((i * 0.3819 + 0.13) % 1)) * h;
-        return { bx, by, x: bx, y: by, r: i % 7 === 0 ? 5 : 2.6, c: COLORS[i % 4]!, phase: i * 1.7, label: i % 7 === 0 ? labels[(i / 7) | 0] : undefined };
-      });
+      const count = Math.max(16, Math.min(34, Math.floor(w / 34)));
+      pads = Array.from({ length: count }, (_, i) => ({
+        x: snap((0.05 + 0.9 * ((i * 0.618) % 1)) * w),
+        y: snap((0.1 + 0.8 * ((i * 0.3819 + 0.13) % 1)) * h),
+        c: PAD_COLORS[i % 4]!,
+        label: i % 6 === 0 ? labels[(i / 6) | 0] : undefined,
+        n: (i / 6 | 0) + 1,
+      }));
+    };
+    /** Orthogonal route between two pads (horizontal, then vertical). */
+    const route = (a: Pad, b: Pad) => {
+      ctx.beginPath(); ctx.moveTo(a.x, a.y); ctx.lineTo(b.x, a.y); ctx.lineTo(b.x, b.y); ctx.stroke();
     };
     const draw = () => {
-      t += mode === "balanced" ? 0.004 : 0.008;
+      t += mode === "balanced" ? 0.0035 : 0.007;
       ctx.clearRect(0, 0, w, h);
-      for (const n of nodes) {
-        const drift = mode === "reduced" ? 0 : 7;
-        let tx = n.bx + Math.sin(t * 2 + n.phase) * drift;
-        let ty = n.by + Math.cos(t * 1.6 + n.phase) * drift;
-        const dx = mouse.x - tx, dy = mouse.y - ty, d = Math.hypot(dx, dy);
-        if (d < 170 && d > 1) { const pull = (1 - d / 170) * 22; tx += (dx / d) * pull; ty += (dy / d) * pull; }
-        n.x += (tx - n.x) * 0.08; n.y += (ty - n.y) * 0.08;
+      for (let i = 0; i < pads.length; i++) for (let j = i + 1; j < pads.length; j++) {
+        const a = pads[i]!, b = pads[j]!;
+        const d = Math.abs(a.x - b.x) + Math.abs(a.y - b.y);
+        if (d > 340) continue;
+        const near = Math.hypot(mouse.x - (a.x + b.x) / 2, mouse.y - (a.y + b.y) / 2) < 180;
+        ctx.strokeStyle = near ? "rgba(255,77,41,.55)" : `rgba(20,20,19,${0.14 * (1 - d / 340)})`;
+        ctx.lineWidth = near ? 1.5 : 1;
+        route(a, b);
+        // Citation beam: a vermilion pulse travelling the trace.
+        if (mode !== "reduced" && (i * 7 + j) % 11 === 0) {
+          const total = Math.abs(b.x - a.x) + Math.abs(b.y - a.y) || 1;
+          const p = ((t * 60 + i * 37 + j * 13) % total);
+          const horiz = Math.abs(b.x - a.x);
+          const bx = p <= horiz ? a.x + Math.sign(b.x - a.x) * p : b.x;
+          const by = p <= horiz ? a.y : a.y + Math.sign(b.y - a.y) * (p - horiz);
+          ctx.fillStyle = SIGNAL; ctx.fillRect(bx - 2.5, by - 2.5, 5, 5);
+        }
       }
-      for (let i = 0; i < nodes.length; i++) for (let j = i + 1; j < nodes.length; j++) {
-        const a = nodes[i]!, b = nodes[j]!;
-        const d = Math.hypot(a.x - b.x, a.y - b.y);
-        if (d > 150) continue;
-        const nearMouse = Math.hypot(mouse.x - (a.x + b.x) / 2, mouse.y - (a.y + b.y) / 2) < 170;
-        ctx.strokeStyle = nearMouse ? "rgba(37,99,235,.45)" : `rgba(100,116,139,${0.16 * (1 - d / 150)})`;
-        ctx.lineWidth = nearMouse ? 1.4 : 1;
-        ctx.beginPath(); ctx.moveTo(a.x, a.y); ctx.lineTo(b.x, b.y); ctx.stroke();
-      }
-      for (const n of nodes) {
-        ctx.fillStyle = n.c; ctx.beginPath(); ctx.arc(n.x, n.y, n.r, 0, Math.PI * 2); ctx.fill();
-        if (n.label) {
-          ctx.font = "11px ui-monospace, monospace"; ctx.fillStyle = "rgba(15,23,42,.62)";
-          ctx.fillText(n.label, n.x + 9, n.y + 4);
-          ctx.fillStyle = "rgba(255,255,255,.9)"; ctx.beginPath(); ctx.arc(n.x + 5, n.y - 6, 6, 0, Math.PI * 2); ctx.fill();
-          ctx.fillStyle = "#2563EB"; ctx.font = "600 8px ui-sans-serif, system-ui";
-          ctx.fillText(String((nodes.indexOf(n) / 7 | 0) + 1), n.x + 3.2, n.y - 3.2);
+      for (const p of pads) {
+        const s = p.label ? 9 : 5;
+        ctx.fillStyle = p.c; ctx.fillRect(p.x - s / 2, p.y - s / 2, s, s);
+        ctx.strokeStyle = "rgba(20,20,19,.5)"; ctx.lineWidth = 1;
+        ctx.strokeRect(p.x - s / 2 - 3.5, p.y - s / 2 - 3.5, s + 7, s + 7);
+        if (p.label) {
+          ctx.font = "11px ui-monospace, monospace"; ctx.fillStyle = "rgba(20,20,19,.66)";
+          ctx.fillText(p.label, p.x + 12, p.y + 4);
+          ctx.fillStyle = INK; ctx.fillRect(p.x + 6, p.y - 16, 13, 13);
+          ctx.fillStyle = "#FAF8F5"; ctx.font = "600 9px ui-monospace, monospace";
+          ctx.fillText(String(p.n), p.x + 10, p.y - 6);
         }
       }
       if (mode !== "reduced") raf = requestAnimationFrame(draw);
