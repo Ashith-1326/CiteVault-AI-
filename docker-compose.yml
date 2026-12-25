@@ -1,0 +1,93 @@
+# CiteVault AI — local development stack
+#   docker compose up --build                 web + api + postgres + redis
+#   docker compose --profile worker up        + async ingestion worker
+# No API keys required: defaults use the local embedder and extractive
+# answers. Copy .env.example to .env to override (LLM provider, keys...).
+services:
+  postgres:
+    image: pgvector/pgvector:pg16
+    environment:
+      POSTGRES_DB: citevault
+      POSTGRES_USER: citevault
+      POSTGRES_PASSWORD: citevault
+    ports:
+      - "5432:5432"
+    volumes:
+      - postgres-data:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U citevault -d citevault"]
+      interval: 5s
+      timeout: 3s
+      retries: 10
+
+  redis:
+    image: redis:7-alpine
+    ports:
+      - "6379:6379"
+    healthcheck:
+      test: ["CMD", "redis-cli", "ping"]
+      interval: 5s
+      timeout: 3s
+      retries: 10
+
+  api:
+    build:
+      context: ./apps/api
+      dockerfile: Dockerfile
+    env_file:
+      - path: .env
+        required: false
+    environment:
+      DATABASE_URL: postgresql://citevault:citevault@postgres:5432/citevault
+      REDIS_URL: redis://redis:6379/0
+      CORS_ORIGINS: http://localhost:3000
+      APP_URL: http://localhost:3000
+      ENVIRONMENT: development
+      PORT: "8000"
+    ports:
+      - "8000:8000"
+    depends_on:
+      postgres:
+        condition: service_healthy
+      redis:
+        condition: service_healthy
+
+  web:
+    build:
+      context: ./apps/web
+      dockerfile: Dockerfile
+      args:
+        NEXT_PUBLIC_API_URL: http://localhost:8000
+    environment:
+      NEXT_PUBLIC_API_URL: http://localhost:8000
+      PORT: "3000"
+    ports:
+      - "3000:3000"
+    depends_on:
+      - api
+
+  # Optional: drains the async ingestion queue for large files/backfills.
+  # Same image as the API; only started with --profile worker.
+  worker:
+    profiles: ["worker"]
+    build:
+      context: ./apps/api
+      dockerfile: Dockerfile
+    env_file:
+      - path: .env
+        required: false
+    environment:
+      DATABASE_URL: postgresql://citevault:citevault@postgres:5432/citevault
+      REDIS_URL: redis://redis:6379/0
+      ENVIRONMENT: development
+    command: ["python", "-m", "app.worker"]
+    depends_on:
+      postgres:
+        condition: service_healthy
+      redis:
+        condition: service_healthy
+      api:
+        condition: service_started
+
+volumes:
+  postgres-data:

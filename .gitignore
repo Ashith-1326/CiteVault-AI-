@@ -1,0 +1,48 @@
+# Secrets & environment — never commit real values (.env.example is the template)
+.env
+.env.*
+!.env.example
+*.pem
+*.key
+
+# Python (apps/api)
+__pycache__/
+*.py[cod]
+.venv/
+venv/
+.pytest_cache/
+.mypy_cache/
+.ruff_cache/
+.coverage
+htmlcov/
+*.egg-info/
+
+# Node / Next.js (apps/web)
+node_modules/
+.next/
+out/
+dist/
+build/
+.turbo/
+*.tsbuildinfo
+next-env.d.ts
+npm-debug.log*
+yarn-error.log*
+pnpm-debug.log*
+
+# Local data & uploads (durable state lives in Postgres / object storage)
+data/
+uploads/
+*.sqlite3
+*.db
+
+# Editors / OS
+.vscode/
+.idea/
+.DS_Store
+Thumbs.db
+
+# Logs & temp
+*.log
+tmp/
+.cache/

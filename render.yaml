@@ -1,0 +1,72 @@
+# CiteVault AI — Render Blueprint (free tier)
+# Two free Docker web services: FastAPI api + Next.js web.
+# Database is EXTERNAL Neon Postgres via DATABASE_URL (direct, non-pooled).
+# Redis runs in-process via REDIS_URL=memory:// (single free instance).
+# Every secret is sync: false — enter values in the Render dashboard,
+# never in git. Full runbook: docs/DEPLOY_RENDER.md
+services:
+  - type: web
+    name: citevault-api
+    runtime: docker
+    plan: free
+    region: singapore
+    dockerfilePath: ./apps/api/Dockerfile
+    dockerContext: ./apps/api
+    healthCheckPath: /healthz
+    autoDeploy: true
+    envVars:
+      - key: DATABASE_URL
+        sync: false # Neon direct (non-pooled) URL, ?sslmode=require
+      - key: REDIS_URL
+        value: memory://
+      - key: JWT_SECRET
+        generateValue: true
+      - key: CONNECTOR_ENCRYPTION_KEY
+        sync: false
+      - key: BUNDLE_SIGNING_PRIVATE_KEY
+        sync: false
+      - key: CORS_ORIGINS
+        value: https://citevault-web.onrender.com
+      - key: APP_URL
+        value: https://citevault-web.onrender.com
+      - key: ENVIRONMENT
+        value: production
+      - key: LLM_PROVIDER
+        value: extractive # no-key default; switch to openai/gemini + key
+      - key: OPENAI_API_KEY
+        sync: false
+      - key: GEMINI_API_KEY
+        sync: false
+      - key: OLLAMA_URL
+        sync: false
+      - key: EMBEDDING_PROVIDER
+        value: local # no-key local embedder
+      - key: RAZORPAY_KEY_ID
+        sync: false # rzp_test_... first; live keys after KYC
+      - key: RAZORPAY_KEY_SECRET
+        sync: false
+      - key: RAZORPAY_WEBHOOK_SECRET
+        sync: false
+      - key: STRIPE_SECRET_KEY
+        sync: false # optional secondary provider; blank disables Stripe
+      - key: STRIPE_WEBHOOK_SECRET
+        sync: false
+      - key: SEED_DEMO
+        value: "true" # set false + change demo password before public sharing
+
+  - type: web
+    name: citevault-web
+    runtime: docker
+    plan: free
+    region: singapore
+    dockerfilePath: ./apps/web/Dockerfile
+    dockerContext: ./apps/web
+    healthCheckPath: /login
+    autoDeploy: true
+    envVars:
+      # Build-time public config (Dockerfile ARG): changing this value
+      # requires a rebuild/redeploy of the web service.
+      - key: NEXT_PUBLIC_API_URL
+        value: https://citevault-api.onrender.com
+      - key: NEXT_PUBLIC_RAZORPAY_KEY_ID
+        sync: false
