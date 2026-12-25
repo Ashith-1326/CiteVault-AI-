@@ -4,7 +4,7 @@ import { api } from "@/lib/api";
 import { inrCost, ist, ms, pct, titleCase } from "@/lib/format";
 import { asList, num, str, type Rec, type Trace } from "@/lib/types";
 import { useLoad } from "@/lib/useLoad";
-import { Card, EmptyState, ErrorBox, Input, PageHead, Pill, Skeleton, Table } from "@/components/ui";
+import { Sheet, EmptyState, ErrorBox, Input, PlateHead, Stamp, Skeleton, Ledger } from "@/components/ui";
 
 export default function TracesPage() {
   const traces = useLoad(async () => asList<Trace>(await api("/traces"), "traces"));
@@ -22,12 +22,12 @@ export default function TracesPage() {
 
   return (
     <div>
-      <PageHead title="Traces" sub="Every query leaves a trace: stages, verification scores, latency and ₹ cost. Cached answers are labelled." />
+      <PlateHead title="Traces" sub="Every query leaves a trace: stages, verification scores, latency and ₹ cost. Cached answers are labelled." />
       <div className="mb-4 flex flex-wrap items-center gap-2">
-        <div className="flex border border-line bg-surface p-0.5" role="group" aria-label="Filter traces">
+        <div className="flex border border-rule bg-sheet p-0.5" role="group" aria-label="Filter traces">
           {(["all", "answered", "abstained"] as const).map((f) => (
             <button key={f} onClick={() => setFilter(f)} aria-pressed={filter === f}
-              className={`px-3 py-1.5 text-sm capitalize ${filter === f ? "bg-signal/10 font-medium text-signal" : "text-muted"}`}>{f}</button>
+              className={`px-3 py-1.5 text-sm capitalize ${filter === f ? "bg-ultra/10 font-medium text-ultra" : "text-faint"}`}>{f}</button>
           ))}
         </div>
         <Input value={q} onChange={(e) => setQ(e.target.value)} placeholder="Search questions…" aria-label="Search traces" className="max-w-xs" />
@@ -39,40 +39,40 @@ export default function TracesPage() {
         <div className="grid gap-4 xl:grid-cols-[1fr_420px]">
           <div className="min-w-0">
             {rows.length === 0
-              ? <p className="text-sm text-muted">No traces match this filter.</p>
-              : <Table head={["Question", "Outcome", "Confidence", "Latency", "Cost", "When"]}>
+              ? <p className="text-sm text-faint">No traces match this filter.</p>
+              : <Ledger head={["Question", "Outcome", "Confidence", "Latency", "Cost", "When"]}>
                   {rows.map((t) => (
                     <tr key={t.id} onClick={() => setSelectedId(t.id)}
-                      className={`cursor-pointer hover:bg-canvas ${selectedId === t.id ? "bg-signal/5" : ""}`}>
+                      className={`cursor-pointer hover:bg-draft ${selectedId === t.id ? "bg-ultra/5" : ""}`}>
                       <td className="max-w-[300px] px-4 py-3"><span className="block truncate font-medium">{str(t.question, "Untitled question")}</span>
-                        <span className="mono block truncate text-xs text-muted">{t.id}</span></td>
-                      <td className="px-4 py-3">{t.abstained ? <Pill tone="crimson">Abstained</Pill> : <Pill tone="verdigris">Answered</Pill>}
-                        {t.cached && <span className="ml-1"><Pill tone="ochre">Cached</Pill></span>}</td>
+                        <span className="mono block truncate text-xs text-faint">{t.id}</span></td>
+                      <td className="px-4 py-3">{t.abstained ? <Stamp tone="stamp">Abstained</Stamp> : <Stamp tone="verified">Answered</Stamp>}
+                        {t.cached && <span className="ml-1"><Stamp tone="brass">Cached</Stamp></span>}</td>
                       <td className="tnum px-4 py-3">{pct(num(t.confidence))}</td>
                       <td className="tnum px-4 py-3">{ms(num(t.latency_ms))}</td>
                       <td className="tnum px-4 py-3">{inrCost(num(t.cost_inr))}</td>
-                      <td className="px-4 py-3 text-muted">{ist(t.created_at)}</td>
+                      <td className="px-4 py-3 text-faint">{ist(t.created_at)}</td>
                     </tr>
                   ))}
-                </Table>}
+                </Ledger>}
           </div>
-          <Card className="h-fit p-5">
-            {!selectedId && <p className="text-sm text-muted">Select a trace to inspect its scores, citations and stage timings.</p>}
-            {selectedId && detail.loading && <div className="space-y-2" aria-busy="true"><div className="cv-skeleton h-5 w-2/3 rounded" /><div className="cv-skeleton h-24" /></div>}
+          <Sheet className="h-fit p-5">
+            {!selectedId && <p className="text-sm text-faint">Select a trace to inspect its scores, citations and stage timings.</p>}
+            {selectedId && detail.loading && <div className="space-y-2" aria-busy="true"><div className="scan h-5 w-2/3" /><div className="scan h-24" /></div>}
             {selectedId && detail.error && <ErrorBox message={detail.error} onRetry={detail.reload} />}
             {d && (
               <div>
                 <div className="flex flex-wrap items-center gap-2">
-                  {d.abstained ? <Pill tone="crimson">Abstained</Pill> : <Pill tone="verdigris">Answered</Pill>}
-                  {d.cached && <Pill tone="ochre">Cached</Pill>}
-                  <span className="mono text-xs text-muted">{d.id}</span>
+                  {d.abstained ? <Stamp tone="stamp">Abstained</Stamp> : <Stamp tone="verified">Answered</Stamp>}
+                  {d.cached && <Stamp tone="brass">Cached</Stamp>}
+                  <span className="mono text-xs text-faint">{d.id}</span>
                 </div>
                 <h2 className="mt-3 text-base leading-snug">{str(d.question, "Untitled question")}</h2>
-                {d.answer && <p className="mt-2 whitespace-pre-wrap text-sm leading-relaxed text-muted">{d.answer}</p>}
+                {d.answer && <p className="mt-2 whitespace-pre-wrap text-sm leading-relaxed text-faint">{d.answer}</p>}
                 <dl className="tnum mt-4 grid grid-cols-3 gap-3 text-center">
                   {[["Confidence", pct(num(d.confidence))], ["Latency", ms(num(d.latency_ms))], ["Cost", inrCost(num(d.cost_inr))]].map(([k, v]) => (
-                    <div key={k} className="bg-canvas px-2 py-3">
-                      <dt className="text-xs text-muted">{k}</dt><dd className="mt-0.5 font-semibold">{v}</dd>
+                    <div key={k} className="bg-draft px-2 py-3">
+                      <dt className="text-xs text-faint">{k}</dt><dd className="mt-0.5 font-semibold">{v}</dd>
                     </div>
                   ))}
                 </dl>
@@ -82,10 +82,10 @@ export default function TracesPage() {
                     <div className="mt-2 space-y-2.5">
                       {scores.map(([k, v]) => (
                         <div key={k} className="text-xs">
-                          <div className="flex justify-between"><span className="text-muted">{titleCase(k)}</span>
+                          <div className="flex justify-between"><span className="text-faint">{titleCase(k)}</span>
                             <span className="tnum font-medium">{v <= 1 ? pct(v) : v.toFixed(3)}</span></div>
-                          <div className="mt-1 h-1.5 overflow-hidden bg-line">
-                            <div className={`h-full ${v >= 0.7 ? "bg-verdigris" : v >= 0.45 ? "bg-ochre" : "bg-crimson"}`}
+                          <div className="mt-1 h-1.5 overflow-hidden bg-rule">
+                            <div className={`h-full ${v >= 0.7 ? "bg-lime" : v >= 0.45 ? "bg-brass" : "bg-stamp"}`}
                               style={{ width: `${Math.min(100, v <= 1 ? v * 100 : v)}%` }} />
                           </div>
                         </div>
@@ -98,9 +98,9 @@ export default function TracesPage() {
                     <h3 className="text-sm font-semibold">Stages</h3>
                     <ol className="mt-2 space-y-1.5 text-sm">
                       {(d.stages as Rec[]).map((s, i) => (
-                        <li key={i} className="flex items-center justify-between gap-3 bg-canvas px-3 py-2">
+                        <li key={i} className="flex items-center justify-between gap-3 bg-draft px-3 py-2">
                           <span className="capitalize">{str(s.name ?? s.stage, `Stage ${i + 1}`)}</span>
-                          <span className="tnum text-xs text-muted">{ms(num(s.latency_ms ?? s.duration_ms))}</span>
+                          <span className="tnum text-xs text-faint">{ms(num(s.latency_ms ?? s.duration_ms))}</span>
                         </li>
                       ))}
                     </ol>
@@ -111,19 +111,19 @@ export default function TracesPage() {
                     <h3 className="text-sm font-semibold">Citations</h3>
                     <ul className="mt-2 space-y-2">
                       {d.citations!.map((c) => (
-                        <li key={`${c.n}-${c.chunk_id}`} className="border border-line p-3 text-sm">
+                        <li key={`${c.n}-${c.chunk_id}`} className="border border-rule p-3 text-sm">
                           <p className="font-medium">[{c.n}] {c.document_title}
-                            <span className="ml-2 text-xs font-normal text-muted">{c.page != null ? `p. ${c.page}` : ""}{c.section ? ` · ${c.section}` : ""}</span></p>
-                          <p className="mt-1 line-clamp-3 text-muted">“{c.quote}”</p>
+                            <span className="ml-2 text-xs font-normal text-faint">{c.page != null ? `p. ${c.page}` : ""}{c.section ? ` · ${c.section}` : ""}</span></p>
+                          <p className="mt-1 line-clamp-3 text-faint">“{c.quote}”</p>
                         </li>
                       ))}
                     </ul>
                   </div>
                 )}
-                <p className="mt-4 text-xs text-muted">{ist(d.created_at)}</p>
+                <p className="mt-4 text-xs text-faint">{ist(d.created_at)}</p>
               </div>
             )}
-          </Card>
+          </Sheet>
         </div>
       )}
     </div>

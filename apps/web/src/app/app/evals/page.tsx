@@ -5,7 +5,7 @@ import { api, del, errMsg, post } from "@/lib/api";
 import { ist, pct, titleCase } from "@/lib/format";
 import { asList, num, str, type EvalDataset, type EvalRun, type Rec } from "@/lib/types";
 import { useLoad } from "@/lib/useLoad";
-import { Button, Card, EmptyState, ErrorBox, Field, Input, Modal, PageHead, Pill, Skeleton, StatusPill, Table, Textarea } from "@/components/ui";
+import { Button, Sheet, EmptyState, ErrorBox, Field, Input, FocusSheet, PlateHead, Stamp, Skeleton, StatusStamp, Ledger, Textarea } from "@/components/ui";
 
 interface EvalItem { id: string; question: string; expected_answer?: string; expected_citations?: unknown; [k: string]: unknown }
 const metricEntries = (r: EvalRun): [string, number][] =>
@@ -42,10 +42,10 @@ export default function EvalsPage() {
 
   return (
     <div>
-      <PageHead title="Evaluations" sub="Golden question sets measure whether answers stay faithful and cited. Compare runs before changing prompts or retrieval."
+      <PlateHead title="Evaluations" sub="Golden question sets measure whether answers stay faithful and cited. Compare runs before changing prompts or retrieval."
         action={<Button onClick={() => setShowNew(true)}>New dataset</Button>} />
       {error && <div className="mb-4"><ErrorBox message={error} /></div>}
-      {notice && <p role="status" className="mb-4 border border-verdigris/30 bg-verdigris/5 px-4 py-3 text-sm text-verdigris">{notice}</p>}
+      {notice && <p role="status" className="mb-4 border border-ink/30 bg-lime/5 px-4 py-3 text-sm text-ink">{notice}</p>}
       {datasets.error && <ErrorBox message={datasets.error} onRetry={datasets.reload} />}
       {datasets.loading && !datasets.data && <Skeleton rows={4} />}
       {datasets.data?.length === 0 && (
@@ -57,18 +57,18 @@ export default function EvalsPage() {
         <div className="grid gap-4 xl:grid-cols-[300px_1fr]">
           <div className="space-y-2">
             {(datasets.data ?? []).map((d) => (
-              <Card key={d.id} spot className={`p-4 ${active?.id === d.id ? "hard-sm border-ink bg-canvas" : ""}`}>
+              <Sheet key={d.id} className={`p-4 ${active?.id === d.id ? "border-ink bg-draft" : ""}`}>
                 <button onClick={() => setActiveId(d.id)} className="w-full text-left">
                   <span className="font-semibold">{d.name}</span>
-                  {d.description && <span className="mt-0.5 block truncate text-sm text-muted">{d.description}</span>}
-                  <span className="tnum mt-2 block text-xs text-muted">
+                  {d.description && <span className="mt-0.5 block truncate text-sm text-faint">{d.description}</span>}
+                  <span className="tnum mt-2 block text-xs text-faint">
                     {typeof d.item_count === "number" ? `${d.item_count} questions` : "Questions"} · {ist(d.created_at)}</span>
                 </button>
-                <button className="mt-3 text-sm font-medium text-crimson" onClick={() => {
+                <button className="mt-3 text-sm font-medium text-stamp" onClick={() => {
                   if (confirm(`Delete dataset “${d.name}”? Past runs are kept by the API.`))
                     void (async () => { try { await del(`/evals/datasets/${d.id}`); await datasets.reload(); } catch (e) { setError(errMsg(e)); } })();
                 }}>Delete</button>
-              </Card>
+              </Sheet>
             ))}
           </div>
           <div className="min-w-0 space-y-6">
@@ -79,53 +79,53 @@ export default function EvalsPage() {
               </div>
               {items.error && <ErrorBox message={items.error} onRetry={items.reload} />}
               {items.loading && !items.data && <Skeleton rows={3} />}
-              {items.data?.length === 0 && <p className="text-sm text-muted">No questions in this dataset yet. Add one below.</p>}
+              {items.data?.length === 0 && <p className="text-sm text-faint">No questions in this dataset yet. Add one below.</p>}
               {(items.data?.length ?? 0) > 0 && (
-                <Table head={["Question", "Expected answer", ""]}>
+                <Ledger head={["Question", "Expected answer", ""]}>
                   {(items.data ?? []).map((it) => (
-                    <tr key={it.id} className="hover:bg-canvas">
+                    <tr key={it.id} className="hover:bg-draft">
                       <td className="max-w-[320px] px-4 py-3 font-medium">{it.question}</td>
-                      <td className="max-w-[320px] px-4 py-3 text-muted"><span className="line-clamp-2">{str(it.expected_answer, "—")}</span></td>
+                      <td className="max-w-[320px] px-4 py-3 text-faint"><span className="line-clamp-2">{str(it.expected_answer, "—")}</span></td>
                       <td className="px-4 py-3 text-right">
-                        <button className="text-sm font-medium text-crimson" onClick={() => void (async () => {
+                        <button className="text-sm font-medium text-stamp" onClick={() => void (async () => {
                           try { await del(`/evals/datasets/${active!.id}/items/${it.id}`); await items.reload(); }
                           catch (e) { setError(errMsg(e)); }
                         })()}>Remove</button>
                       </td>
                     </tr>
                   ))}
-                </Table>
+                </Ledger>
               )}
               <AddItem datasetId={active?.id} onAdded={async () => { await items.reload(); await datasets.reload(); }} onError={setError} />
             </section>
 
             <section>
               <h2 className="mb-1 text-base font-semibold">Runs</h2>
-              <p className="mb-3 text-sm text-muted">Tick two or more runs to compare their metrics side by side.</p>
+              <p className="mb-3 text-sm text-faint">Tick two or more runs to compare their metrics side by side.</p>
               {runs.error && <ErrorBox message={runs.error} onRetry={runs.reload} />}
               {runs.loading && !runs.data && <Skeleton rows={3} />}
-              {runs.data?.length === 0 && <p className="text-sm text-muted">No runs yet. Run an evaluation to produce the first metrics.</p>}
+              {runs.data?.length === 0 && <p className="text-sm text-faint">No runs yet. Run an evaluation to produce the first metrics.</p>}
               {(runs.data?.length ?? 0) > 0 && (
-                <Table head={["Compare", "Run", "Dataset", "Status", ...metricKeys.slice(0, 4).map(titleCase), "When"]}>
+                <Ledger head={["Compare", "Run", "Dataset", "Status", ...metricKeys.slice(0, 4).map(titleCase), "When"]}>
                   {(runs.data ?? []).map((r) => {
                     const m = new Map(metricEntries(r));
                     return (
-                      <tr key={r.id} className="hover:bg-canvas">
-                        <td className="px-4 py-3"><input type="checkbox" aria-label={`Compare run ${r.id}`} className="h-4 w-4 accent-[#FF4D29]"
+                      <tr key={r.id} className="hover:bg-draft">
+                        <td className="px-4 py-3"><input type="checkbox" aria-label={`Compare run ${r.id}`} className="h-4 w-4 accent-[#5B21B6]"
                           checked={compare.includes(r.id)}
                           onChange={(e) => setCompare((c) => (e.target.checked ? [...c, r.id] : c.filter((x) => x !== r.id)))} /></td>
                         <td className="mono max-w-[140px] truncate px-4 py-3 text-xs">{r.id}</td>
                         <td className="px-4 py-3">{str(r.dataset_name ?? (datasets.data ?? []).find((d) => d.id === r.dataset_id)?.name, "—")}</td>
-                        <td className="px-4 py-3"><StatusPill status={r.status} /></td>
+                        <td className="px-4 py-3"><StatusStamp status={r.status} /></td>
                         {metricKeys.slice(0, 4).map((k) => <td key={k} className="tnum px-4 py-3">{pct(m.get(k) ?? null)}</td>)}
-                        <td className="px-4 py-3 text-muted">{ist(r.created_at)}</td>
+                        <td className="px-4 py-3 text-faint">{ist(r.created_at)}</td>
                       </tr>
                     );
                   })}
-                </Table>
+                </Ledger>
               )}
               {compared.length >= 2 && (
-                <Card className="mt-4 p-5">
+                <Sheet className="mt-4 p-5">
                   <h3 className="text-base">Metric comparison</h3>
                   <div className="mt-4 space-y-4">
                     {metricKeys.map((k) => (
@@ -135,11 +135,11 @@ export default function EvalsPage() {
                           {compared.map((r, i) => {
                             const v = new Map(metricEntries(r)).get(k);
                             const width = v == null ? 0 : Math.min(100, v <= 1 ? v * 100 : v);
-                            const colors = ["bg-signal", "bg-ink", "bg-verdigris", "bg-ochre", "bg-crimson"];
+                            const colors = ["bg-ultra", "bg-ink", "bg-lime", "bg-brass", "bg-stamp"];
                             return (
                               <div key={r.id} className="flex items-center gap-3 text-xs">
-                                <span className="mono w-28 shrink-0 truncate text-muted">{r.id.slice(0, 12)}</span>
-                                <span className="h-2.5 flex-1 overflow-hidden bg-line">
+                                <span className="mono w-28 shrink-0 truncate text-faint">{r.id.slice(0, 12)}</span>
+                                <span className="h-2.5 flex-1 overflow-hidden bg-rule">
                                   <motion.span className={`block h-full ${colors[i % colors.length]}`}
                                     initial={{ width: 0 }} animate={{ width: `${width}%` }} transition={{ duration: 0.5 }} />
                                 </span>
@@ -151,8 +151,8 @@ export default function EvalsPage() {
                       </div>
                     ))}
                   </div>
-                  <p className="mt-4 text-xs text-muted">Metrics are reported by the API exactly as computed; the browser only draws the bars.</p>
-                </Card>
+                  <p className="mt-4 text-xs text-faint">Metrics are reported by the API exactly as computed; the browser only draws the bars.</p>
+                </Sheet>
               )}
             </section>
           </div>
@@ -169,7 +169,7 @@ function AddItem({ datasetId, onAdded, onError }: { datasetId?: string; onAdded:
   const [busy, setBusy] = useState(false);
   if (!datasetId) return null;
   return (
-    <Card className="mt-4 p-5">
+    <Sheet className="mt-4 p-5">
       <h3 className="text-sm font-semibold">Add a golden question</h3>
       <form className="mt-3 grid gap-3 sm:grid-cols-2" onSubmit={async (e: FormEvent) => {
         e.preventDefault(); setBusy(true);
@@ -182,7 +182,7 @@ function AddItem({ datasetId, onAdded, onError }: { datasetId?: string; onAdded:
         <Field label="Expected answer"><Textarea rows={2} value={expected} onChange={(e) => setExpected(e.target.value)} placeholder="30 days, per HR policy §6.2" /></Field>
         <div className="sm:col-span-2"><Button type="submit" variant="ghost" disabled={busy}>{busy ? "Adding…" : "Add question"}</Button></div>
       </form>
-    </Card>
+    </Sheet>
   );
 }
 
@@ -192,7 +192,7 @@ function NewDataset({ onClose, onSaved }: { onClose: () => void; onSaved: () => 
   const [error, setError] = useState<string | null>(null);
   const [busy, setBusy] = useState(false);
   return (
-    <Modal title="New evaluation dataset" onClose={onClose}>
+    <FocusSheet title="New evaluation dataset" onClose={onClose}>
       <form className="space-y-4" onSubmit={async (e: FormEvent) => {
         e.preventDefault(); setBusy(true); setError(null);
         try { await post("/evals/datasets", { name: name.trim(), description: description.trim() || undefined }); onSaved(); }
@@ -201,10 +201,10 @@ function NewDataset({ onClose, onSaved }: { onClose: () => void; onSaved: () => 
         {error && <ErrorBox message={error} />}
         <Field label="Name"><Input required value={name} onChange={(e) => setName(e.target.value)} placeholder="Policy questions — regression set" /></Field>
         <Field label="Description"><Textarea rows={2} value={description} onChange={(e) => setDescription(e.target.value)} placeholder="What this set guards against" /></Field>
-        <p className="flex gap-2 text-xs text-muted"><Pill tone="ink">Tip</Pill>Include questions your vault cannot answer — a good run abstains on those instead of inventing.</p>
+        <p className="flex gap-2 text-xs text-faint"><Stamp tone="ink">Tip</Stamp>Include questions your vault cannot answer — a good run abstains on those instead of inventing.</p>
         <div className="flex justify-end gap-2"><Button type="button" variant="ghost" onClick={onClose}>Cancel</Button>
           <Button type="submit" disabled={busy}>{busy ? "Creating…" : "Create dataset"}</Button></div>
       </form>
-    </Modal>
+    </FocusSheet>
   );
 }

@@ -4,7 +4,8 @@ import { api, del, errMsg, patch, post, put, upload } from "@/lib/api";
 import { bytes, ist } from "@/lib/format";
 import { asList, str, type Collection, type Doc, type Job, type Member, type Rec } from "@/lib/types";
 import { useLoad } from "@/lib/useLoad";
-import { Button, Card, EmptyState, ErrorBox, Field, Input, Modal, PageHead, Pill, Select, Skeleton, StatusPill, Table, Textarea } from "@/components/ui";
+import SpatialCanvas from "@/components/SpatialCanvas";
+import { Button, Sheet, EmptyState, ErrorBox, Field, Input, FocusSheet, PlateHead, Stamp, Select, Skeleton, StatusStamp, Ledger, Textarea } from "@/components/ui";
 
 interface AclEntry { user_id?: string; email?: string; role?: string; permission?: string; [k: string]: unknown }
 
@@ -55,10 +56,10 @@ export default function KnowledgePage() {
 
   return (
     <div>
-      <PageHead title="Knowledge" sub="Collections scope both retrieval and permissions. Upload documents or add a URL; indexing runs as a tracked job."
+      <PlateHead title="Knowledge" sub="Collections scope both retrieval and permissions. Upload documents or add a URL; indexing runs as a tracked job."
         action={<Button onClick={() => setShowNew(true)}>New collection</Button>} />
       {error && <div className="mb-4"><ErrorBox message={error} /></div>}
-      {notice && <p role="status" className="mb-4 border border-verdigris/30 bg-verdigris/5 px-4 py-3 text-sm text-verdigris">{notice}</p>}
+      {notice && <p role="status" className="mb-4 border border-ink/30 bg-lime/5 px-4 py-3 text-sm text-ink">{notice}</p>}
       {collections.error && <ErrorBox message={collections.error} onRetry={collections.reload} />}
       {collections.loading && !collections.data && <Skeleton rows={4} />}
       {collections.data?.length === 0 && (
@@ -69,35 +70,35 @@ export default function KnowledgePage() {
         <div className="grid gap-4 xl:grid-cols-[300px_1fr]">
           <div className="space-y-2">
             {(collections.data ?? []).map((c) => (
-              <Card key={c.id} spot className={`p-4 ${active?.id === c.id ? "hard-sm border-ink bg-canvas" : ""}`}>
+              <Sheet key={c.id} pin={active?.id === c.id} className={`p-4 ${active?.id === c.id ? "bg-lime/25" : ""}`}>
                 <button onClick={() => setActiveId(c.id)} className="w-full text-left">
                   <span className="font-semibold">{c.name}</span>
-                  {c.description && <span className="mt-0.5 block truncate text-sm text-muted">{c.description}</span>}
-                  <span className="tnum mt-2 block text-xs text-muted">
+                  {c.description && <span className="mt-0.5 block truncate text-sm text-faint">{c.description}</span>}
+                  <span className="tnum mt-2 block text-xs text-faint">
                     {typeof c.document_count === "number" ? `${c.document_count} documents` : "Documents"}
                     {typeof c.chunk_count === "number" ? ` · ${c.chunk_count} passages` : ""}
                     {c.visibility ? ` · ${c.visibility}` : ""}
                   </span>
                 </button>
-                <div className="mt-3 flex gap-2 border-t border-line pt-3">
+                <div className="mt-3 flex gap-2 border-t border-rule pt-3">
                   <button onClick={() => setAclFor(c)} className="text-sm font-medium text-ink">Access (ACL)</button>
-                  <button onClick={() => setEditing(c)} className="text-sm font-medium text-signal">Edit</button>
-                  <button className="ml-auto text-sm font-medium text-crimson" onClick={() => {
+                  <button onClick={() => setEditing(c)} className="text-sm font-medium text-ultra">Edit</button>
+                  <button className="ml-auto text-sm font-medium text-stamp" onClick={() => {
                     if (confirm(`Delete collection “${c.name}” and its documents? This cannot be undone.`))
                       void guard(async () => { await del(`/collections/${c.id}`); await collections.reload(); return `Collection “${c.name}” deleted.`; });
                   }}>Delete</button>
                 </div>
-              </Card>
+              </Sheet>
             ))}
           </div>
 
           <div className="min-w-0 space-y-4">
-            <Card className="p-5">
+            <Sheet className="p-5">
               <h2 className="text-base">Add to {active?.name}</h2>
               <div onDragOver={(e) => { e.preventDefault(); setDragging(true); }} onDragLeave={() => setDragging(false)} onDrop={onDrop}
-                className={`mt-3 border-2 border-dashed px-6 py-8 text-center transition ${dragging ? "border-signal bg-signal/5" : "border-line bg-canvas"}`}>
+                className={`mt-3 border-2 border-dashed px-6 py-8 text-center transition ${dragging ? "border-ultra bg-ultra/5" : "border-rule bg-draft"}`}>
                 <p className="font-medium">{uploading ? `Uploading ${uploading}…` : "Drag and drop documents here"}</p>
-                <p className="mt-1 text-sm text-muted">PDF, DOCX, TXT or Markdown — whatever your API accepts. Files are indexed as tracked jobs.</p>
+                <p className="mt-1 text-sm text-faint">PDF, DOCX, TXT or Markdown — whatever your API accepts. Files are indexed as tracked jobs.</p>
                 <input ref={fileRef} type="file" multiple className="hidden" aria-label="Choose documents to upload"
                   onChange={(e) => { if (e.target.files?.length) void uploadFiles(e.target.files); e.target.value = ""; }} />
                 <Button variant="ghost" className="mt-4" disabled={!!uploading} onClick={() => fileRef.current?.click()}>Choose files</Button>
@@ -114,7 +115,7 @@ export default function KnowledgePage() {
                   placeholder="https://example.in/policy-page" aria-label="Document URL" />
                 <Button type="submit" variant="ghost" className="shrink-0">Add URL</Button>
               </form>
-            </Card>
+            </Sheet>
 
             <section>
               <h2 className="mb-3 text-base font-semibold">Documents</h2>
@@ -122,58 +123,75 @@ export default function KnowledgePage() {
               {docs.loading && !docs.data && <Skeleton rows={3} />}
               {docs.data?.length === 0 && <EmptyState title="No documents in this collection" body="Upload a file or add a URL above. Once indexed, its passages can be cited in answers." />}
               {(docs.data?.length ?? 0) > 0 && (
-                <Table head={["Document", "Status", "Pages", "Passages", "Added", ""]}>
+                <SpatialCanvas worldW={1500} worldH={Math.max(420, Math.ceil((docs.data?.length ?? 0) / 3) * 230 + 80)}
+                  label="Pinned document sheets" className="mb-4 h-[420px]">
+                  {(docs.data ?? []).map((d, i) => (
+                    <article key={d.id} data-nopan className="sheet sheet-pin absolute overflow-hidden p-5"
+                      style={{ left: 48 + (i % 3) * 480, top: 48 + Math.floor(i / 3) * 230, width: 430, height: 196,
+                        transform: `rotate(${i % 2 ? 0.6 : -0.6}deg)` }}>
+                      <p className="micro flex justify-between text-ultra"><span>Sheet {String(i + 1).padStart(2, "0")}</span><span className="text-faint">{ist(d.created_at)}</span></p>
+                      <h3 className="mt-2 line-clamp-2 text-lg leading-snug">{str(d.title ?? d.filename ?? d.name, "Untitled document")}</h3>
+                      {d.source_url && <p className="mt-1 truncate text-xs text-faint">{d.source_url}</p>}
+                      <div className="mt-3 flex items-center gap-2"><StatusStamp status={d.status} />
+                        <span className="tnum text-xs text-faint">{d.page_count ?? "—"} pages · {d.chunk_count ?? "—"} passages</span></div>
+                      {d.error && <p className="mt-2 text-xs text-stamp">{d.error}</p>}
+                    </article>
+                  ))}
+                </SpatialCanvas>
+              )}
+              {(docs.data?.length ?? 0) > 0 && (
+                <Ledger head={["Document", "Status", "Pages", "Passages", "Added", ""]}>
                   {(docs.data ?? []).map((d) => (
-                    <tr key={d.id} className="hover:bg-canvas">
+                    <tr key={d.id} className="hover:bg-draft">
                       <td className="max-w-[280px] px-4 py-3">
                         <span className="block truncate font-medium">{str(d.title ?? d.filename ?? d.name, "Untitled document")}</span>
-                        {d.source_url && <span className="block truncate text-xs text-muted">{d.source_url}</span>}
-                        {d.error && <span className="block text-xs text-crimson">{d.error}</span>}
+                        {d.source_url && <span className="block truncate text-xs text-faint">{d.source_url}</span>}
+                        {d.error && <span className="block text-xs text-stamp">{d.error}</span>}
                       </td>
-                      <td className="px-4 py-3"><StatusPill status={d.status} /></td>
+                      <td className="px-4 py-3"><StatusStamp status={d.status} /></td>
                       <td className="tnum px-4 py-3">{d.page_count ?? "—"}</td>
-                      <td className="tnum px-4 py-3">{d.chunk_count ?? "—"}{d.size_bytes ? <span className="block text-xs text-muted">{bytes(d.size_bytes)}</span> : null}</td>
-                      <td className="px-4 py-3 text-muted">{ist(d.created_at)}</td>
+                      <td className="tnum px-4 py-3">{d.chunk_count ?? "—"}{d.size_bytes ? <span className="block text-xs text-faint">{bytes(d.size_bytes)}</span> : null}</td>
+                      <td className="px-4 py-3 text-faint">{ist(d.created_at)}</td>
                       <td className="px-4 py-3 text-right">
-                        <button className="text-sm font-medium text-crimson" onClick={() => {
+                        <button className="text-sm font-medium text-stamp" onClick={() => {
                           if (confirm(`Delete “${str(d.title ?? d.filename ?? d.name)}”? Its passages will no longer be cited.`))
                             void guard(async () => { await del(`/documents/${d.id}`); await docs.reload(); await collections.reload(); return "Document deleted."; });
                         }}>Delete</button>
                       </td>
                     </tr>
                   ))}
-                </Table>
+                </Ledger>
               )}
             </section>
 
             <section>
               <div className="mb-3 flex items-center gap-2">
                 <h2 className="text-base font-semibold">Ingestion jobs</h2>
-                {hasActiveJob && <Pill tone="ochre">Live — refreshing every 4 s</Pill>}
+                {hasActiveJob && <Stamp tone="brass">Live — refreshing every 4 s</Stamp>}
               </div>
               {jobs.error && <ErrorBox message={jobs.error} onRetry={jobs.reload} />}
-              {jobs.data?.length === 0 && <p className="text-sm text-muted">No jobs yet.</p>}
+              {jobs.data?.length === 0 && <p className="text-sm text-faint">No jobs yet.</p>}
               {(jobs.data?.length ?? 0) > 0 && (
-                <Table head={["Job", "Status", "Progress", "Updated"]}>
+                <Ledger head={["Job", "Status", "Progress", "Updated"]}>
                   {(jobs.data ?? []).slice(0, 15).map((j) => (
-                    <tr key={j.id} className="hover:bg-canvas">
+                    <tr key={j.id} className="hover:bg-draft">
                       <td className="max-w-[300px] px-4 py-3">
                         <span className="block truncate font-medium">{str(j.document_title ?? j.kind ?? j.type, "Ingestion")}</span>
-                        <span className="mono block truncate text-xs text-muted">{j.id}</span>
-                        {j.error && <span className="block text-xs text-crimson">{j.error}</span>}
+                        <span className="mono block truncate text-xs text-faint">{j.id}</span>
+                        {j.error && <span className="block text-xs text-stamp">{j.error}</span>}
                       </td>
-                      <td className="px-4 py-3"><StatusPill status={j.status} /></td>
+                      <td className="px-4 py-3"><StatusStamp status={j.status} /></td>
                       <td className="px-4 py-3">
                         {typeof j.progress === "number"
-                          ? <span className="flex items-center gap-2"><span className="h-1.5 w-24 overflow-hidden bg-line">
-                              <span className="block h-full bg-signal" style={{ width: `${Math.min(100, j.progress <= 1 ? j.progress * 100 : j.progress)}%` }} /></span>
-                              <span className="tnum text-xs text-muted">{Math.round(j.progress <= 1 ? j.progress * 100 : j.progress)}%</span></span>
+                          ? <span className="flex items-center gap-2"><span className="h-1.5 w-24 overflow-hidden bg-rule">
+                              <span className="block h-full bg-ultra" style={{ width: `${Math.min(100, j.progress <= 1 ? j.progress * 100 : j.progress)}%` }} /></span>
+                              <span className="tnum text-xs text-faint">{Math.round(j.progress <= 1 ? j.progress * 100 : j.progress)}%</span></span>
                           : "—"}
                       </td>
-                      <td className="px-4 py-3 text-muted">{ist(j.updated_at ?? j.created_at)}</td>
+                      <td className="px-4 py-3 text-faint">{ist(j.updated_at ?? j.created_at)}</td>
                     </tr>
                   ))}
-                </Table>
+                </Ledger>
               )}
             </section>
           </div>
@@ -196,7 +214,7 @@ function CollectionForm({ initial, onClose, onSaved }: { initial: Collection | n
   const [error, setError] = useState<string | null>(null);
   const [busy, setBusy] = useState(false);
   return (
-    <Modal title={initial ? "Edit collection" : "New collection"} onClose={onClose}>
+    <FocusSheet title={initial ? "Edit collection" : "New collection"} onClose={onClose}>
       <form className="space-y-4" onSubmit={async (e: FormEvent) => {
         e.preventDefault(); setBusy(true); setError(null);
         try {
@@ -217,7 +235,7 @@ function CollectionForm({ initial, onClose, onSaved }: { initial: Collection | n
         <div className="flex justify-end gap-2"><Button type="button" variant="ghost" onClick={onClose}>Cancel</Button>
           <Button type="submit" disabled={busy}>{busy ? "Saving…" : initial ? "Save changes" : "Create collection"}</Button></div>
       </form>
-    </Modal>
+    </FocusSheet>
   );
 }
 
@@ -241,19 +259,19 @@ function AclEditor({ collection, onClose }: { collection: Collection; onClose: (
     });
   };
   return (
-    <Modal title={`Access — ${collection.name}`} onClose={onClose}>
-      <p className="text-sm text-muted">Only people listed here (or workspace members, if visibility allows) can retrieve passages from this collection. Changes apply to the next query.</p>
+    <FocusSheet title={`Access — ${collection.name}`} onClose={onClose}>
+      <p className="text-sm text-faint">Only people listed here (or workspace members, if visibility allows) can retrieve passages from this collection. Changes apply to the next query.</p>
       {acl.error && <div className="mt-3"><ErrorBox message={acl.error} onRetry={acl.reload} /></div>}
       {error && <div className="mt-3"><ErrorBox message={error} /></div>}
-      {saved && <p role="status" className="mt-3 border border-verdigris/30 bg-verdigris/5 px-4 py-3 text-sm text-verdigris">Access list saved.</p>}
-      {(acl.loading || members.loading) && <div className="cv-skeleton mt-4 h-24" aria-busy="true" />}
-      <ul className="mt-4 divide-y divide-line">
+      {saved && <p role="status" className="mt-3 border border-ink/30 bg-lime/5 px-4 py-3 text-sm text-ink">Access list saved.</p>}
+      {(acl.loading || members.loading) && <div className="scan mt-4 h-24" aria-busy="true" />}
+      <ul className="mt-4 divide-y divide-rule">
         {(members.data ?? []).map((m) => {
           const entry = current.find((r) => r.email === m.email || r.user_id === m.id);
           return (
             <li key={m.id} className="flex items-center gap-3 py-3 text-sm">
               <span className="min-w-0 flex-1"><span className="block truncate font-medium">{m.name || m.email}</span>
-                <span className="block truncate text-xs text-muted">{m.email} · workspace {m.role}</span></span>
+                <span className="block truncate text-xs text-faint">{m.email} · workspace {m.role}</span></span>
               <Select aria-label={`Access for ${m.email}`} className="w-36 shrink-0"
                 value={String(entry?.role ?? entry?.permission ?? "none")}
                 onChange={(e) => setRole(m.email, e.target.value)}>
@@ -266,7 +284,7 @@ function AclEditor({ collection, onClose }: { collection: Collection; onClose: (
           );
         })}
       </ul>
-      {members.data?.length === 0 && <p className="mt-3 text-sm text-muted">No workspace members found. Invite people under Settings first.</p>}
+      {members.data?.length === 0 && <p className="mt-3 text-sm text-faint">No workspace members found. Invite people under Settings first.</p>}
       <div className="mt-5 flex justify-end gap-2">
         <Button variant="ghost" onClick={onClose}>Close</Button>
         <Button disabled={busy || rows === null} onClick={async () => {
@@ -278,6 +296,6 @@ function AclEditor({ collection, onClose }: { collection: Collection; onClose: (
           } catch (e) { setError(errMsg(e)); } finally { setBusy(false); }
         }}>{busy ? "Saving…" : "Save access list"}</Button>
       </div>
-    </Modal>
+    </FocusSheet>
   );
 }

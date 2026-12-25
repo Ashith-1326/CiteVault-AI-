@@ -1,69 +1,83 @@
 @import "tailwindcss";
-/* CiteVault editorial control plane — warm porcelain & obsidian ink.
-   Structural rules, square corners, mono telemetry. No soft SaaS cards. */
+/* CiteVault — Kinetic Optical Drafting Table.
+   Acid-washed paper, Prussian ink, chartreuse/ultraviolet/stamp/brass.
+   Frosted sheets + 1.5px dimension lines. Square corners only. */
 @theme {
-  --color-canvas: #f4f1ea;
-  --color-surface: #faf8f5;
-  --color-ink: #141413;
-  --color-muted: #5c5a54;
-  --color-line: #d8d2c4;
-  --color-signal: #ff4d29;
-  --color-verdigris: #0f766e;
-  --color-ochre: #b45309;
-  --color-crimson: #be123c;
-  --font-sans: "Helvetica Neue", Helvetica, Arial, ui-sans-serif, system-ui, sans-serif;
-  --font-display: "Avenir Next", "Helvetica Neue", Helvetica, Arial, ui-sans-serif, sans-serif;
+  --color-paper: #eae6df;
+  --color-draft: #eae6df;
+  --color-sheet: #f4f0e8;
+  --color-ink: #0b1e3b;
+  --color-faint: #4c5a70;
+  --color-rule: #b9b2a2;
+  --color-lime: #b8ff2c;
+  --color-ultra: #5b21b6;
+  --color-stamp: #e11d48;
+  --color-brass: #d97706;
+  --font-sans: "Avenir Next", "Helvetica Neue", Helvetica, Arial, ui-sans-serif, system-ui, sans-serif;
+  --font-display: "Avenir Next Condensed", "Arial Narrow", "Helvetica Neue", Arial, ui-sans-serif, sans-serif;
   --font-mono: ui-monospace, "SF Mono", "Cascadia Mono", Menlo, Consolas, "Liberation Mono", monospace;
 }
 html { color-scheme: light; }
-body { background: #f4f1ea; color: #141413; font-family: var(--font-sans); -webkit-font-smoothing: antialiased; }
-h1, h2, h3, h4 { font-family: var(--font-display); font-weight: 650; letter-spacing: -0.02em; }
+body { background: #eae6df; color: #0b1e3b; font-family: var(--font-sans); -webkit-font-smoothing: antialiased; }
+h1, h2, h3, h4 { font-family: var(--font-display); font-weight: 650; letter-spacing: 0.01em; }
 strong, b { font-weight: 650; }
 .mono { font-family: var(--font-mono); font-variant-numeric: tabular-nums; }
 .tnum { font-variant-numeric: tabular-nums; }
-.micro { font-family: var(--font-mono); font-size: 10px; letter-spacing: 0.14em; text-transform: uppercase; font-variant-numeric: tabular-nums; }
-.display { font-family: var(--font-display); letter-spacing: -0.03em; }
-.paper {
-  background-color: #f4f1ea;
+.micro { font-family: var(--font-mono); font-size: 10px; letter-spacing: 0.16em; text-transform: uppercase; font-variant-numeric: tabular-nums; }
+.display { font-family: var(--font-display); letter-spacing: 0.005em; }
+.draft {
+  background-color: #eae6df;
   background-image:
-    linear-gradient(to right, rgba(20,20,19,.045) 1px, transparent 1px),
-    linear-gradient(to bottom, rgba(20,20,19,.045) 1px, transparent 1px);
-  background-size: 28px 28px;
+    radial-gradient(circle, rgba(11,30,59,.20) 1px, transparent 1.4px),
+    linear-gradient(to right, rgba(11,30,59,.05) 1px, transparent 1px),
+    linear-gradient(to bottom, rgba(11,30,59,.05) 1px, transparent 1px);
+  background-size: 112px 112px, 28px 28px, 28px 28px;
+  background-position: 14px 14px, 0 0, 0 0;
 }
-.rail { background: #faf8f5; }
-.hard { box-shadow: 4px 4px 0 #141413; }
-.hard-sm { box-shadow: 2px 2px 0 #141413; }
+.sheet {
+  position: relative;
+  background: rgba(244,240,232,.85);
+  border: 1.5px solid #0b1e3b;
+  backdrop-filter: blur(6px) saturate(1.05);
+}
+.sheet::before {
+  content: ""; position: absolute; top: -1.5px; left: 14px; width: 54px; height: 7px;
+  background-image: radial-gradient(circle, #eae6df 1.6px, transparent 1.9px);
+  background-size: 9px 7px; background-repeat: repeat-x; pointer-events: none;
+}
+.sheet-pin::after {
+  content: ""; position: absolute; top: 7px; right: 7px; width: 9px; height: 9px;
+  border: 1.5px solid #0b1e3b; background: #b8ff2c; pointer-events: none;
+}
+.dimline { position: relative; height: 1.5px; background: #0b1e3b; }
+.dimline::before, .dimline::after { content: ""; position: absolute; top: -4px; width: 1.5px; height: 9px; background: #0b1e3b; }
+.dimline::before { left: 0; } .dimline::after { right: 0; }
+.reg { position: relative; }
+.reg::before, .reg::after { content: ""; position: absolute; width: 12px; height: 12px; pointer-events: none; opacity: 0; transition: opacity .16s ease; z-index: 2; }
+.reg::before { top: -6px; left: -6px; border-top: 1.5px solid #5b21b6; border-left: 1.5px solid #5b21b6; }
+.reg::after { bottom: -6px; right: -6px; border-bottom: 1.5px solid #5b21b6; border-right: 1.5px solid #5b21b6; }
+.reg:hover::before, .reg:hover::after, .reg:focus-within::before, .reg:focus-within::after { opacity: 1; }
+.vernier-x, .vernier-y { position: fixed; z-index: 40; pointer-events: none; opacity: .5; }
+.vernier-x { left: 0; right: 0; height: 14px;
+  background-image: repeating-linear-gradient(to right, #0b1e3b 0 1px, transparent 1px 10px),
+                    repeating-linear-gradient(to right, #0b1e3b 0 1.5px, transparent 1.5px 50px);
+  background-size: 100% 6px, 100% 12px; background-repeat: repeat-x; }
+.vernier-y { top: 0; bottom: 0; width: 14px;
+  background-image: repeating-linear-gradient(to bottom, #0b1e3b 0 1px, transparent 1px 10px),
+                    repeating-linear-gradient(to bottom, #0b1e3b 0 1.5px, transparent 1.5px 50px);
+  background-size: 6px 100%, 12px 100%; background-repeat: repeat-y; }
 input, select, textarea { outline: none; }
-input:focus-visible, select:focus-visible, textarea:focus-visible, button:focus-visible, a:focus-visible {
-  box-shadow: 0 0 0 2px #f4f1ea, 0 0 0 4px #ff4d29; border-color: #141413;
+input:focus-visible, select:focus-visible, textarea:focus-visible, button:focus-visible, a:focus-visible, [tabindex]:focus-visible {
+  box-shadow: 0 0 0 2px #eae6df, 0 0 0 4px #5b21b6; border-color: #0b1e3b;
 }
-::selection { background: #ff4d29; color: #faf8f5; }
-mark { background: rgba(180,83,9,.30); color: inherit; padding: 0 2px; }
-@keyframes cv-tick { from { transform: translate3d(0,0,0); } to { transform: translate3d(-50%,0,0); } }
-.cv-ticker { animation: cv-tick 42s linear infinite; will-change: transform; }
-[data-motion="balanced"] .cv-ticker { animation-duration: 84s; }
-[data-motion="reduced"] .cv-ticker { animation: none; }
-@keyframes cv-beam { from { transform: translate3d(-120%,0,0) skewX(-18deg); } to { transform: translate3d(240%,0,0) skewX(-18deg); } }
-.cv-beam { position: relative; overflow: hidden; }
-.cv-beam::after {
-  content: ""; position: absolute; top: 0; bottom: 0; width: 34%; pointer-events: none;
-  background: linear-gradient(90deg, transparent, rgba(255,77,41,.13), transparent);
-  animation: cv-beam 5.5s ease-in-out infinite; will-change: transform;
-}
-[data-motion="balanced"] .cv-beam::after { animation-duration: 11s; }
-[data-motion="reduced"] .cv-beam::after { display: none; }
-.cv-trace { position: relative; }
-.cv-trace::before, .cv-trace::after {
-  content: ""; position: absolute; width: 10px; height: 10px; pointer-events: none;
-  opacity: 0; transition: opacity .18s ease; z-index: 1;
-}
-.cv-trace::before { top: -1px; left: -1px; border-top: 2px solid #ff4d29; border-left: 2px solid #ff4d29; }
-.cv-trace::after { bottom: -1px; right: -1px; border-bottom: 2px solid #ff4d29; border-right: 2px solid #ff4d29; }
-.cv-trace:hover::before, .cv-trace:hover::after { opacity: 1; }
-[data-motion="reduced"] .cv-trace::before, [data-motion="reduced"] .cv-trace::after { transition: none; }
-@keyframes cv-shimmer { from { background-position: 200% 0; } to { background-position: -200% 0; } }
-.cv-skeleton { background: linear-gradient(90deg,#e7e1d3 25%,#faf8f5 50%,#e7e1d3 75%); background-size: 200% 100%; animation: cv-shimmer 1.4s linear infinite; }
-[data-motion="reduced"] .cv-skeleton { animation: none; }
+::selection { background: #b8ff2c; color: #0b1e3b; }
+mark { background: rgba(184,255,44,.55); color: inherit; padding: 0 2px; box-decoration-break: clone; }
+@keyframes cv-scan { from { background-position: 200% 0; } to { background-position: -200% 0; } }
+.scan { background: linear-gradient(90deg,#ded7c8 25%,#f4f0e8 50%,#ded7c8 75%); background-size: 200% 100%; animation: cv-scan 1.4s linear infinite; }
+[data-motion="reduced"] .scan { animation: none; }
+@keyframes cv-stampin { 0% { transform: scale(1.6) rotate(-7deg); opacity: 0; } 60% { transform: scale(.96) rotate(-2deg); opacity: 1; } 100% { transform: scale(1) rotate(-2deg); opacity: 1; } }
+.stampin { animation: cv-stampin .32s cubic-bezier(.2,1.4,.4,1) both; }
+[data-motion="reduced"] .stampin { animation: none; }
 @media (prefers-reduced-motion: reduce) {
   *, *::before, *::after { animation: none !important; transition-duration: .01ms !important; scroll-behavior: auto !important; }
 }

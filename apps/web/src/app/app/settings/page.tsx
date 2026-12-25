@@ -5,7 +5,7 @@ import { api, del, errMsg, patch, post } from "@/lib/api";
 import { ist, titleCase } from "@/lib/format";
 import { asList, str, type ApiKey, type Me, type Member, type Rec } from "@/lib/types";
 import { useLoad } from "@/lib/useLoad";
-import { Button, Card, ErrorBox, Field, Input, PageHead, Pill, Select, Skeleton, StatusPill, Table } from "@/components/ui";
+import { Button, Sheet, ErrorBox, Field, Input, PlateHead, Stamp, Select, Skeleton, StatusStamp, Ledger } from "@/components/ui";
 
 const TABS = ["Members", "API keys", "Security (MFA)"] as const;
 
@@ -15,14 +15,14 @@ export default function SettingsPage() {
   const [error, setError] = useState<string | null>(null);
   return (
     <div>
-      <PageHead title="Settings" sub="Workspace members, programmatic access and two-factor security." />
+      <PlateHead title="Settings" sub="Workspace members, programmatic access and two-factor security." />
       {error && <div className="mb-4"><ErrorBox message={error} /></div>}
-      {notice && <p role="status" className="mb-4 border border-verdigris/30 bg-verdigris/5 px-4 py-3 text-sm text-verdigris">{notice}</p>}
-      <div className="mb-6 flex w-fit border border-line bg-surface p-1" role="tablist" aria-label="Settings sections">
+      {notice && <p role="status" className="mb-4 border border-ink/30 bg-lime/5 px-4 py-3 text-sm text-ink">{notice}</p>}
+      <div className="mb-6 flex w-fit border border-rule bg-sheet p-1" role="tablist" aria-label="Settings sections">
         {TABS.map((t) => (
           <button key={t} role="tab" aria-selected={tab === t} onClick={() => setTab(t)}
-            className={`relative px-4 py-2 text-sm ${tab === t ? "font-medium text-signal" : "text-muted"}`}>
-            {tab === t && <motion.span layoutId="settings-tab" className="absolute inset-0 bg-signal/10"
+            className={`relative px-4 py-2 text-sm ${tab === t ? "font-medium text-ultra" : "text-faint"}`}>
+            {tab === t && <motion.span layoutId="settings-tab" className="absolute inset-0 bg-ultra/10"
               transition={{ type: "spring", stiffness: 420, damping: 34 }} />}
             <span className="relative">{t}</span>
           </button>
@@ -42,7 +42,7 @@ function Members({ onNotice, onError }: { onNotice: (m: string) => void; onError
   const [busy, setBusy] = useState(false);
   return (
     <div className="space-y-4">
-      <Card className="p-5">
+      <Sheet className="p-5">
         <h2 className="text-base">Invite a member</h2>
         <form className="mt-3 flex flex-wrap gap-2" onSubmit={async (e: FormEvent) => {
           e.preventDefault(); setBusy(true);
@@ -61,16 +61,16 @@ function Members({ onNotice, onError }: { onNotice: (m: string) => void; onError
           </Select>
           <Button type="submit" disabled={busy}>{busy ? "Inviting…" : "Invite"}</Button>
         </form>
-      </Card>
+      </Sheet>
       {members.error && <ErrorBox message={members.error} onRetry={members.reload} />}
       {members.loading && !members.data && <Skeleton rows={3} />}
-      {members.data?.length === 0 && <p className="text-sm text-muted">No members returned by the API.</p>}
+      {members.data?.length === 0 && <p className="text-sm text-faint">No members returned by the API.</p>}
       {(members.data?.length ?? 0) > 0 && (
-        <Table head={["Member", "Role", "Status", ""]}>
+        <Ledger head={["Member", "Role", "Status", ""]}>
           {(members.data ?? []).map((m) => (
-            <tr key={m.id} className="hover:bg-canvas">
+            <tr key={m.id} className="hover:bg-draft">
               <td className="px-4 py-3"><span className="block font-medium">{m.name || m.email}</span>
-                <span className="block text-xs text-muted">{m.email}</span></td>
+                <span className="block text-xs text-faint">{m.email}</span></td>
               <td className="px-4 py-3">
                 <Select aria-label={`Role for ${m.email}`} className="w-36" value={m.role}
                   onChange={async (e) => {
@@ -80,9 +80,9 @@ function Members({ onNotice, onError }: { onNotice: (m: string) => void; onError
                   {["viewer", "editor", "admin", "owner"].map((r) => <option key={r} value={r}>{titleCase(r)}</option>)}
                 </Select>
               </td>
-              <td className="px-4 py-3"><StatusPill status={m.status ?? "active"} /></td>
+              <td className="px-4 py-3"><StatusStamp status={m.status ?? "active"} /></td>
               <td className="px-4 py-3 text-right">
-                <button className="text-sm font-medium text-crimson" onClick={() => {
+                <button className="text-sm font-medium text-stamp" onClick={() => {
                   if (confirm(`Remove ${m.email} from this workspace? Their collection access ends immediately.`))
                     void (async () => {
                       try { await del(`/members/${m.id}`); onNotice(`${m.email} removed.`); await members.reload(); }
@@ -92,9 +92,9 @@ function Members({ onNotice, onError }: { onNotice: (m: string) => void; onError
               </td>
             </tr>
           ))}
-        </Table>
+        </Ledger>
       )}
-      <p className="text-xs text-muted">Collection-level access is separate: set it per collection under Knowledge → Access (ACL).</p>
+      <p className="text-xs text-faint">Collection-level access is separate: set it per collection under Knowledge → Access (ACL).</p>
     </div>
   );
 }
@@ -106,9 +106,9 @@ function ApiKeys({ onNotice, onError }: { onNotice: (m: string) => void; onError
   const [fresh, setFresh] = useState<string | null>(null);
   return (
     <div className="space-y-4">
-      <Card className="p-5">
+      <Sheet className="p-5">
         <h2 className="text-base">Create an API key</h2>
-        <p className="mt-1 text-sm text-muted">Keys start with <span className="mono">cv_live_</span> and are shown once. Store them in a secret manager, never in code.</p>
+        <p className="mt-1 text-sm text-faint">Keys start with <span className="mono">cv_live_</span> and are shown once. Store them in a secret manager, never in code.</p>
         <form className="mt-3 flex flex-wrap gap-2" onSubmit={async (e: FormEvent) => {
           e.preventDefault(); setBusy(true); setFresh(null);
           try {
@@ -122,10 +122,10 @@ function ApiKeys({ onNotice, onError }: { onNotice: (m: string) => void; onError
           <Button type="submit" disabled={busy}>{busy ? "Creating…" : "Create key"}</Button>
         </form>
         {fresh && (
-          <div className="mt-4 border border-ochre/40 bg-ochre/5 p-4">
-            <p className="text-sm font-semibold text-ochre">Copy this key now — it will not be shown again.</p>
+          <div className="mt-4 border border-brass/40 bg-brass/5 p-4">
+            <p className="text-sm font-semibold text-brass">Copy this key now — it will not be shown again.</p>
             <div className="mt-2 flex flex-wrap items-center gap-2">
-              <code className="mono break-all bg-surface px-3 py-2 text-sm">{fresh}</code>
+              <code className="mono break-all bg-sheet px-3 py-2 text-sm">{fresh}</code>
               <Button variant="ghost" onClick={async () => {
                 try { await navigator.clipboard.writeText(fresh); onNotice("API key copied to clipboard."); }
                 catch { onError("Clipboard unavailable — copy the key manually."); }
@@ -134,20 +134,20 @@ function ApiKeys({ onNotice, onError }: { onNotice: (m: string) => void; onError
             </div>
           </div>
         )}
-      </Card>
+      </Sheet>
       {keys.error && <ErrorBox message={keys.error} onRetry={keys.reload} />}
       {keys.loading && !keys.data && <Skeleton rows={3} />}
-      {keys.data?.length === 0 && <p className="text-sm text-muted">No API keys yet.</p>}
+      {keys.data?.length === 0 && <p className="text-sm text-faint">No API keys yet.</p>}
       {(keys.data?.length ?? 0) > 0 && (
-        <Table head={["Name", "Key", "Created", "Last used", ""]}>
+        <Ledger head={["Name", "Key", "Created", "Last used", ""]}>
           {(keys.data ?? []).map((k) => (
-            <tr key={k.id} className="hover:bg-canvas">
+            <tr key={k.id} className="hover:bg-draft">
               <td className="px-4 py-3 font-medium">{k.name}</td>
               <td className="mono px-4 py-3 text-xs">{str(k.prefix, "cv_live_")}…{str(k.last4, "")}</td>
-              <td className="px-4 py-3 text-muted">{ist(k.created_at)}</td>
-              <td className="px-4 py-3 text-muted">{k.last_used_at ? ist(k.last_used_at) : "Never"}</td>
+              <td className="px-4 py-3 text-faint">{ist(k.created_at)}</td>
+              <td className="px-4 py-3 text-faint">{k.last_used_at ? ist(k.last_used_at) : "Never"}</td>
               <td className="px-4 py-3 text-right">
-                <button className="text-sm font-medium text-crimson" onClick={() => {
+                <button className="text-sm font-medium text-stamp" onClick={() => {
                   if (confirm(`Revoke key “${k.name}”? Anything using it stops working immediately.`))
                     void (async () => {
                       try { await del(`/api-keys/${k.id}`); onNotice(`Key “${k.name}” revoked.`); await keys.reload(); }
@@ -157,7 +157,7 @@ function ApiKeys({ onNotice, onError }: { onNotice: (m: string) => void; onError
               </td>
             </tr>
           ))}
-        </Table>
+        </Ledger>
       )}
     </div>
   );
@@ -172,12 +172,12 @@ function Mfa({ onNotice, onError }: { onNotice: (m: string) => void; onError: (m
   const secret = setup ? str(setup.secret ?? setup.totp_secret, "") : "";
   const otpauth = setup ? str(setup.otpauth_url ?? setup.provisioning_uri, "") : "";
   return (
-    <Card className="max-w-xl p-6">
+    <Sheet className="max-w-xl p-6">
       <div className="flex items-center gap-3">
         <h2 className="text-base">Two-factor authentication (TOTP)</h2>
-        {me.data && (enabled ? <Pill tone="verdigris">Enabled</Pill> : <Pill tone="ochre">Not enabled</Pill>)}
+        {me.data && (enabled ? <Stamp tone="verified">Enabled</Stamp> : <Stamp tone="brass">Not enabled</Stamp>)}
       </div>
-      <p className="mt-2 text-sm text-muted">
+      <p className="mt-2 text-sm text-faint">
         Use any authenticator app (Google Authenticator, Authy, 1Password). Once enabled, sign-in asks for a 6-digit code after your password.
       </p>
       {me.error && <div className="mt-3"><ErrorBox message={me.error} onRetry={me.reload} /></div>}
@@ -190,11 +190,11 @@ function Mfa({ onNotice, onError }: { onNotice: (m: string) => void; onError: (m
       )}
       {setup && (
         <div className="mt-4 space-y-4">
-          <div className="bg-canvas p-4 text-sm">
+          <div className="bg-draft p-4 text-sm">
             <p className="font-medium">Add this secret to your authenticator app:</p>
-            {secret && <p className="mono mt-2 break-all bg-surface px-3 py-2">{secret}</p>}
-            {otpauth && <p className="mono mt-2 break-all text-xs text-muted">{otpauth}</p>}
-            {!secret && !otpauth && <p className="mt-2 text-crimson">The API did not return a TOTP secret. Check the MFA setup endpoint and retry.</p>}
+            {secret && <p className="mono mt-2 break-all bg-sheet px-3 py-2">{secret}</p>}
+            {otpauth && <p className="mono mt-2 break-all text-xs text-faint">{otpauth}</p>}
+            {!secret && !otpauth && <p className="mt-2 text-stamp">The API did not return a TOTP secret. Check the MFA setup endpoint and retry.</p>}
           </div>
           <form className="flex flex-wrap items-end gap-2" onSubmit={async (e: FormEvent) => {
             e.preventDefault(); setBusy(true);
@@ -230,6 +230,6 @@ function Mfa({ onNotice, onError }: { onNotice: (m: string) => void; onError: (m
           <Button type="submit" variant="danger" disabled={busy}>{busy ? "Working…" : "Disable MFA"}</Button>
         </form>
       )}
-    </Card>
+    </Sheet>
   );
 }

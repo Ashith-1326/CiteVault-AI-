@@ -4,7 +4,7 @@ import { api, errMsg, post, put } from "@/lib/api";
 import { inr, ist, numIN, titleCase } from "@/lib/format";
 import { asList, num, str, type Invoice, type Plan, type Rec } from "@/lib/types";
 import { useLoad } from "@/lib/useLoad";
-import { Button, Card, ErrorBox, Field, Input, PageHead, Pill, Select, Skeleton, StatusPill, Table } from "@/components/ui";
+import { Button, Sheet, ErrorBox, Field, Input, PlateHead, Stamp, Select, Skeleton, StatusStamp, Ledger } from "@/components/ui";
 
 declare global { interface Window { Razorpay?: new (opts: Rec) => { open: () => void; on: (ev: string, cb: (r: Rec) => void) => void } } }
 
@@ -44,7 +44,7 @@ export default function BillingPage() {
         currency: str(order.currency, "INR"),
         name: "CiteVault AI", description: `${plan.name} plan (incl. GST as invoiced)`,
         prefill: { email: str(order.email, "") || undefined, name: str(order.name, "") || undefined },
-        theme: { color: "#FF4D29" },
+        theme: { color: "#5B21B6" },
         handler: async (resp: Rec) => {
           try {
             await post("/billing/razorpay/verify", {
@@ -70,51 +70,51 @@ export default function BillingPage() {
 
   return (
     <div>
-      <PageHead title="Billing" sub="Prices in ₹, exclusive of 18% GST. Pay by UPI, card or netbanking via Razorpay; invoices show CGST/SGST or IGST as applicable." />
+      <PlateHead title="Billing" sub="Prices in ₹, exclusive of 18% GST. Pay by UPI, card or netbanking via Razorpay; invoices show CGST/SGST or IGST as applicable." />
       {error && <div className="mb-4"><ErrorBox message={error} /></div>}
-      {notice && <p role="status" className="mb-4 border border-verdigris/30 bg-verdigris/5 px-4 py-3 text-sm text-verdigris">{notice}</p>}
+      {notice && <p role="status" className="mb-4 border border-ink/30 bg-lime/5 px-4 py-3 text-sm text-ink">{notice}</p>}
 
-      <Card className="mb-6 p-5">
+      <Sheet className="mb-6 p-5">
         <h2 className="text-base">Current plan</h2>
         {overview.error && <div className="mt-3"><ErrorBox message={overview.error} onRetry={overview.reload} /></div>}
-        {overview.loading && !overview.data && <div className="cv-skeleton mt-3 h-16" aria-busy="true" />}
+        {overview.loading && !overview.data && <div className="scan mt-3 h-16" aria-busy="true" />}
         {overview.data && (
           <div className="mt-3 flex flex-wrap items-center gap-x-8 gap-y-3 text-sm">
-            <span><span className="block text-xs text-muted">Plan</span>
+            <span><span className="block text-xs text-faint">Plan</span>
               <span className="font-semibold">{str(ov.plan_name ?? (ov.plan as Rec | undefined)?.name ?? ov.plan_id, "Free / sandbox")}</span></span>
-            <span><span className="block text-xs text-muted">Status</span><StatusPill status={str(ov.status, "active")} /></span>
-            <span><span className="block text-xs text-muted">Renews</span>{ist(str(ov.current_period_end ?? ov.renews_at, "") || null)}</span>
-            <span><span className="block text-xs text-muted">Answers used</span>
+            <span><span className="block text-xs text-faint">Status</span><StatusStamp status={str(ov.status, "active")} /></span>
+            <span><span className="block text-xs text-faint">Renews</span>{ist(str(ov.current_period_end ?? ov.renews_at, "") || null)}</span>
+            <span><span className="block text-xs text-faint">Answers used</span>
               <span className="tnum">{numIN(num(ov.queries_used ?? ov.answers_used))}{num(ov.queries_limit ?? ov.answers_limit) != null ? ` / ${numIN(num(ov.queries_limit ?? ov.answers_limit))}` : ""}</span></span>
-            <span><span className="block text-xs text-muted">Documents</span>
+            <span><span className="block text-xs text-faint">Documents</span>
               <span className="tnum">{numIN(num(ov.documents_used))}{num(ov.documents_limit) != null ? ` / ${numIN(num(ov.documents_limit))}` : ""}</span></span>
           </div>
         )}
-      </Card>
+      </Sheet>
 
       <h2 className="mb-3 text-base font-semibold">Plans</h2>
       {plans.error && <ErrorBox message={plans.error} onRetry={plans.reload} />}
       {plans.loading && !plans.data && <Skeleton rows={2} />}
-      {plans.data?.length === 0 && <p className="text-sm text-muted">No plans returned by the API yet.</p>}
+      {plans.data?.length === 0 && <p className="text-sm text-faint">No plans returned by the API yet.</p>}
       <div className="grid gap-4 md:grid-cols-3">
         {(plans.data ?? []).map((p) => {
           const price = planPrice(p);
           const gst = price != null ? Math.round(price * 0.18) : null;
           const isCurrent = currentPlanId !== "" && currentPlanId === p.id;
           return (
-            <Card key={p.id} spot className={`p-6 ${isCurrent ? "hard-sm border-ink bg-canvas" : ""}`}>
-              {isCurrent && <Pill tone="verdigris">Current plan</Pill>}
+            <Sheet key={p.id} className={`p-6 ${isCurrent ? "border-ink bg-draft" : ""}`}>
+              {isCurrent && <Stamp tone="verified">Current plan</Stamp>}
               <h3 className="mt-1 text-lg">{p.name}</h3>
               <p className="tnum mt-2 text-3xl font-semibold tracking-tight">{inr(price)}
-                <span className="ml-2 text-sm font-normal text-muted">/ month excl. GST</span></p>
-              {price != null && <p className="tnum mt-1 text-xs text-muted">{inr(price)} + {inr(gst)} GST (18%) = {inr(price + (gst ?? 0))} payable</p>}
+                <span className="ml-2 text-sm font-normal text-faint">/ month excl. GST</span></p>
+              {price != null && <p className="tnum mt-1 text-xs text-faint">{inr(price)} + {inr(gst)} GST (18%) = {inr(price + (gst ?? 0))} payable</p>}
               {Array.isArray(p.features) && (
-                <ul className="mt-4 space-y-2 text-sm text-muted">
-                  {p.features.map((f) => <li key={String(f)} className="flex gap-2"><span className="text-verdigris">✓</span>{String(f)}</li>)}
+                <ul className="mt-4 space-y-2 text-sm text-faint">
+                  {p.features.map((f) => <li key={String(f)} className="flex gap-2"><span className="text-ink">✓</span>{String(f)}</li>)}
                 </ul>
               )}
               {p.limits && typeof p.limits === "object" && (
-                <ul className="mt-4 space-y-1.5 text-sm text-muted">
+                <ul className="mt-4 space-y-1.5 text-sm text-faint">
                   {Object.entries(p.limits).map(([k, v]) => <li key={k} className="flex justify-between"><span>{titleCase(k)}</span><span className="tnum font-medium text-ink">{numIN(num(v))}</span></li>)}
                 </ul>
               )}
@@ -122,31 +122,31 @@ export default function BillingPage() {
                 onClick={() => checkout(p)}>
                 {isCurrent ? "Active" : paying === p.id ? "Opening Razorpay…" : `Pay with Razorpay`}
               </Button>
-            </Card>
+            </Sheet>
           );
         })}
       </div>
-      <p className="mt-3 text-xs text-muted">Sandbox note: if the API is configured with Razorpay test keys, use Razorpay test UPI/card details — no real money moves.</p>
+      <p className="mt-3 text-xs text-faint">Sandbox note: if the API is configured with Razorpay test keys, use Razorpay test UPI/card details — no real money moves.</p>
 
       <div className="mt-8 grid gap-4 xl:grid-cols-[1fr_380px]">
         <section>
           <h2 className="mb-3 text-base font-semibold">GST invoices</h2>
           {invoices.error && <ErrorBox message={invoices.error} onRetry={invoices.reload} />}
           {invoices.loading && !invoices.data && <Skeleton rows={3} />}
-          {invoices.data?.length === 0 && <p className="text-sm text-muted">No invoices yet. Your first paid plan will generate one here.</p>}
+          {invoices.data?.length === 0 && <p className="text-sm text-faint">No invoices yet. Your first paid plan will generate one here.</p>}
           {(invoices.data?.length ?? 0) > 0 && (
-            <Table head={["Invoice", "Period", "Amount", "GST", "Status", "Issued"]}>
+            <Ledger head={["Invoice", "Period", "Amount", "GST", "Status", "Issued"]}>
               {(invoices.data ?? []).map((inv) => (
-                <tr key={inv.id} className="hover:bg-canvas">
+                <tr key={inv.id} className="hover:bg-draft">
                   <td className="mono px-4 py-3 text-xs">{str(inv.number, inv.id)}</td>
-                  <td className="px-4 py-3 text-muted">{str(inv.period)}</td>
+                  <td className="px-4 py-3 text-faint">{str(inv.period)}</td>
                   <td className="tnum px-4 py-3 font-medium">{inr(num(inv.total_inr ?? inv.amount_inr))}</td>
-                  <td className="tnum px-4 py-3 text-muted">{inr(num(inv.gst_inr))}</td>
-                  <td className="px-4 py-3"><StatusPill status={inv.status} /></td>
-                  <td className="px-4 py-3 text-muted">{ist(inv.created_at)}</td>
+                  <td className="tnum px-4 py-3 text-faint">{inr(num(inv.gst_inr))}</td>
+                  <td className="px-4 py-3"><StatusStamp status={inv.status} /></td>
+                  <td className="px-4 py-3 text-faint">{ist(inv.created_at)}</td>
                 </tr>
               ))}
-            </Table>
+            </Ledger>
           )}
         </section>
         <BillingProfile data={profile.data} error={profile.error} reload={profile.reload}
@@ -163,9 +163,9 @@ function BillingProfile({ data, error, reload, onSaved, onError }:
   const v = form ?? data ?? {};
   const set = (k: string, val: string) => setForm({ ...v, [k]: val });
   return (
-    <Card className="h-fit p-5">
+    <Sheet className="h-fit p-5">
       <h2 className="text-base">Billing profile</h2>
-      <p className="mt-1 text-xs text-muted">Used on GST invoices. GSTIN is optional for individuals.</p>
+      <p className="mt-1 text-xs text-faint">Used on GST invoices. GSTIN is optional for individuals.</p>
       {error && <div className="mt-3"><ErrorBox message={error} onRetry={reload} /></div>}
       <form className="mt-4 space-y-3" onSubmit={async (e: FormEvent) => {
         e.preventDefault(); setBusy(true);
@@ -191,6 +191,6 @@ function BillingProfile({ data, error, reload, onSaved, onError }:
         <Field label="Address"><Input value={str(v.address, "")} onChange={(e) => set("address", e.target.value)} placeholder="City, PIN code" /></Field>
         <Button type="submit" disabled={busy} className="w-full">{busy ? "Saving…" : "Save billing profile"}</Button>
       </form>
-    </Card>
+    </Sheet>
   );
 }

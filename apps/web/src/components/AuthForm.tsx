@@ -3,7 +3,7 @@ import Link from "next/link";
 import { useRouter, useSearchParams } from "next/navigation";
 import { useState, type FormEvent } from "react";
 import { errMsg, post } from "@/lib/api";
-import { Button, Card, ErrorBox, Field, Input, Pill } from "./ui";
+import { Button, Sheet, ErrorBox, Field, Input, Stamp } from "./ui";
 
 interface AuthResponse { mfa_required?: boolean; mfa_challenge_id?: string; challenge_id?: string; mfa_token?: string; [k: string]: unknown }
 
@@ -45,15 +45,15 @@ export default function AuthForm({ mode }: { mode: "login" | "register" }) {
   }
 
   return (
-    <div className="paper flex min-h-screen items-center justify-center px-4 py-12">
+    <div className="draft flex min-h-screen items-center justify-center px-4 py-12">
       <div className="w-full max-w-md">
         <Link href="/" className="mb-6 flex items-center justify-center gap-2">
-          <span className="flex h-9 w-9 items-center justify-center bg-ink font-semibold text-surface">C</span>
-          <span className="display uppercase">CiteVault AI</span><Pill tone="ochre">Sandbox</Pill>
+          <span className="flex h-9 w-9 items-center justify-center bg-ink font-semibold text-lime">C</span>
+          <span className="display uppercase">CiteVault AI</span><Stamp tone="brass">Sandbox</Stamp>
         </Link>
-        <Card className="hard p-6 sm:p-8">
+        <Sheet pin className="p-6 sm:p-8">
           <h1 className="display text-2xl uppercase">{challenge ? "Two-factor check" : mode === "login" ? "Sign in to your vault" : "Create your vault"}</h1>
-          <p className="mt-1 text-sm text-muted">
+          <p className="mt-1 text-sm text-faint">
             {challenge ? "Enter the 6-digit code from your authenticator app."
               : mode === "login" ? "Demo: demo@citevault.dev / citevault-demo (sandbox data)."
               : "Your first collection takes under a minute to set up."}
@@ -83,13 +83,13 @@ export default function AuthForm({ mode }: { mode: "login" | "register" }) {
               {busy ? "Please wait…" : challenge ? "Verify and sign in" : mode === "login" ? "Sign in" : "Create account"}
             </Button>
           </form>
-          <p className="mt-5 text-center text-sm text-muted">
+          <p className="mt-5 text-center text-sm text-faint">
             {mode === "login"
-              ? <>New to CiteVault? <Link href="/register" className="font-medium text-signal">Create an account</Link></>
-              : <>Already have a vault? <Link href="/login" className="font-medium text-signal">Sign in</Link></>}
+              ? <>New to CiteVault? <Link href="/register" className="font-medium text-ultra">Create an account</Link></>
+              : <>Already have a vault? <Link href="/login" className="font-medium text-ultra">Sign in</Link></>}
           </p>
-        </Card>
-        <p className="mt-4 text-center text-xs text-muted">Session cookies are HttpOnly and first-party. No token is stored in your browser.</p>
+        </Sheet>
+        <p className="mt-4 text-center text-xs text-faint">Session cookies are HttpOnly and first-party. No token is stored in your browser.</p>
       </div>
     </div>
   );

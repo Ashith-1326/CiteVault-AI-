@@ -1,3 +1,3 @@
 import type { ReactNode } from "react";
-import AppShell from "@/components/AppShell";
-export default function AppLayout({ children }: { children: ReactNode }) { return <AppShell>{children}</AppShell>; }
+import DraftingShell from "@/components/DraftingShell";
+export default function AppLayout({ children }: { children: ReactNode }) { return <DraftingShell>{children}</DraftingShell>; }
